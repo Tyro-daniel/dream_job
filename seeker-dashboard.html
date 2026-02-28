@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DreamJob – My Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    :root{--bg:#f5f2eb;--ink:#1a1a2e;--accent:#ff5c35;--accent2:#4f46e5;--muted:#8b8680;--card:#fff;--border:#e2ddd6;--sidebar:#1a1a2e;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh;}
+
+    /* SIDEBAR */
+    .sidebar{width:260px;background:var(--sidebar);flex-shrink:0;display:flex;flex-direction:column;padding:0;position:sticky;top:0;height:100vh;overflow-y:auto;}
+    .sb-logo{padding:28px 28px 24px;border-bottom:1px solid rgba(255,255,255,.07);}
+    .sb-logo a{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:#fff;text-decoration:none;}
+    .sb-logo a span{color:var(--accent);}
+
+    .sb-profile{padding:24px 28px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:14px;cursor:pointer;}
+    .sb-avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ff8a70);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;font-weight:700;color:#fff;font-family:'Syne',sans-serif;}
+    .sb-user-name{font-size:.92rem;font-weight:600;color:#fff;}
+    .sb-user-role{font-size:.75rem;color:rgba(255,255,255,.4);margin-top:2px;}
+    .sb-profile-badge{margin-left:auto;background:rgba(255,92,53,.25);color:var(--accent);font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:100px;}
+
+    .sb-nav{flex:1;padding:16px 0;}
+    .sb-section-label{font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.25);padding:12px 28px 8px;}
+    .sb-item{display:flex;align-items:center;gap:12px;padding:12px 28px;cursor:pointer;transition:all .2s;text-decoration:none;color:rgba(255,255,255,.55);font-size:.88rem;font-weight:500;position:relative;}
+    .sb-item:hover{background:rgba(255,255,255,.06);color:#fff;}
+    .sb-item.active{background:rgba(255,92,53,.15);color:#fff;}
+    .sb-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);border-radius:0 4px 4px 0;}
+    .sb-item .sb-icon{font-size:1.1rem;width:20px;text-align:center;}
+    .sb-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:100px;}
+
+    .sb-footer{padding:20px 28px;border-top:1px solid rgba(255,255,255,.07);}
+    .sb-footer-item{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.4);font-size:.82rem;cursor:pointer;transition:color .2s;padding:6px 0;text-decoration:none;}
+    .sb-footer-item:hover{color:#fff;}
+
+    /* MAIN */
+    .main{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
+
+    /* TOP BAR */
+    .topbar{background:#fff;border-bottom:1px solid var(--border);padding:16px 36px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .topbar-left{display:flex;flex-direction:column;}
+    .topbar-title{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;letter-spacing:-.3px;}
+    .topbar-sub{font-size:.8rem;color:var(--muted);margin-top:2px;}
+    .topbar-right{display:flex;align-items:center;gap:14px;}
+    .notif-btn{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;position:relative;transition:all .2s;}
+    .notif-btn:hover{border-color:var(--accent);}
+    .notif-dot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid #fff;}
+    .btn-sm{padding:9px 20px;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;transition:all .2s;text-decoration:none;background:var(--accent);color:#fff;border:none;}
+    .btn-sm:hover{background:#e04726;}
+
+    /* PAGE CONTENT */
+    .page{padding:32px 36px;display:none;}
+    .page.active{display:block;}
+
+    /* STATS ROW */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+    .stat-card{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:22px 24px;display:flex;align-items:flex-start;gap:14px;transition:all .2s;}
+    .stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.06);}
+    .stat-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+    .stat-data{}
+    .stat-num{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;line-height:1;}
+    .stat-label{font-size:.78rem;color:var(--muted);margin-top:4px;}
+    .stat-change{font-size:.75rem;margin-top:6px;display:flex;align-items:center;gap:4px;}
+    .stat-change.up{color:#16a34a;}
+    .stat-change.down{color:#dc2626;}
+
+    /* TWO-COL */
+    .two-col{display:grid;grid-template-columns:1fr 340px;gap:20px;}
+
+    /* SECTION CARDS */
+    .section-card{background:#fff;border:1.5px solid var(--border);border-radius:20px;padding:24px;margin-bottom:20px;}
+    .sec-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+    .sec-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;}
+    .sec-link{font-size:.82rem;color:var(--accent);text-decoration:none;font-weight:500;}
+    .sec-link:hover{text-decoration:underline;}
+
+    /* APPLICATION TRACKER */
+    .app-item{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--border);}
+    .app-item:last-child{border-bottom:none;padding-bottom:0;}
+    .app-logo{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+    .app-info{flex:1;}
+    .app-title{font-size:.92rem;font-weight:600;}
+    .app-company{font-size:.8rem;color:var(--muted);margin-top:2px;}
+    .app-meta{display:flex;gap:14px;margin-top:6px;font-size:.76rem;color:var(--muted);}
+    .app-status{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+    .status-badge{font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:100px;}
+    .status-pending{background:#fffbeb;color:#d97706;}
+    .status-shortlisted{background:#f0fdf4;color:#16a34a;}
+    .status-rejected{background:#fef2f2;color:#dc2626;}
+    .status-interview{background:#eff6ff;color:#2563eb;}
+    .app-date{font-size:.73rem;color:var(--muted);}
+
+    /* PROFILE COMPLETENESS */
+    .profile-bar-wrap{margin-bottom:16px;}
+    .pb-header{display:flex;justify-content:space-between;margin-bottom:8px;}
+    .pb-label{font-size:.85rem;font-weight:600;}
+    .pb-pct{font-size:.85rem;color:var(--accent);font-weight:700;}
+    .pb-bar{height:10px;background:var(--bg);border-radius:100px;overflow:hidden;}
+    .pb-fill{height:100%;background:linear-gradient(90deg,var(--accent),#ff8a70);border-radius:100px;transition:width 1s ease;}
+
+    .profile-tasks{}
+    .pt-item{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:.84rem;}
+    .pt-check{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0;}
+    .pt-done{background:#f0fdf4;color:#16a34a;}
+    .pt-todo{background:var(--bg);border:1.5px solid var(--border);color:transparent;}
+    .pt-text{flex:1;}
+    .pt-text.done{color:var(--muted);text-decoration:line-through;}
+    .pt-points{font-size:.72rem;color:var(--accent);font-weight:600;}
+
+    /* SAVED JOBS */
+    .saved-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .2s;}
+    .saved-item:last-child{border-bottom:none;}
+    .saved-item:hover .si-title{color:var(--accent);}
+    .si-logo{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+    .si-info{flex:1;}
+    .si-title{font-size:.88rem;font-weight:600;transition:color .2s;}
+    .si-company{font-size:.77rem;color:var(--muted);margin-top:2px;}
+    .si-salary{font-size:.77rem;color:var(--accent);font-weight:600;margin-top:4px;}
+    .si-unsave{background:none;border:none;cursor:pointer;font-size:.85rem;color:var(--muted);padding:0;transition:color .2s;}
+    .si-unsave:hover{color:var(--accent);}
+
+    /* JOB ALERTS */
+    .alert-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+    .alert-item:last-child{border-bottom:none;}
+    .ai-icon{width:38px;height:38px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1rem;}
+    .ai-info{flex:1;}
+    .ai-label{font-size:.88rem;font-weight:600;}
+    .ai-meta{font-size:.76rem;color:var(--muted);margin-top:2px;}
+    .toggle-switch{position:relative;width:40px;height:22px;flex-shrink:0;}
+    .toggle-switch input{opacity:0;width:0;height:0;}
+    .toggle-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#e0ddd6;border-radius:22px;transition:.3s;}
+    .toggle-slider:before{content:'';position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s;}
+    input:checked + .toggle-slider{background:var(--accent);}
+    input:checked + .toggle-slider:before{transform:translateX(18px);}
+
+    /* RECOMMENDATIONS */
+    .rec-item{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+    .rec-item:last-child{border-bottom:none;}
+    .rec-logo{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+    .rec-info{flex:1;}
+    .rec-title{font-size:.88rem;font-weight:600;}
+    .rec-company{font-size:.78rem;color:var(--muted);margin-top:2px;}
+    .rec-tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+    .rec-tag{font-size:.7rem;padding:2px 8px;background:var(--bg);border-radius:100px;color:var(--muted);}
+    .rec-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+    .rec-salary{font-size:.82rem;font-weight:700;color:var(--ink);}
+    .rec-match{font-size:.72rem;color:#16a34a;font-weight:600;}
+
+    /* ACTIVITY FEED */
+    .activity-feed{}
+    .af-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+    .af-item:last-child{border-bottom:none;}
+    .af-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+    .af-content{}
+    .af-text{font-size:.85rem;line-height:1.5;}
+    .af-time{font-size:.75rem;color:var(--muted);margin-top:3px;}
+
+    /* RESPONSIVE */
+    @media(max-width:1100px){.two-col{grid-template-columns:1fr;}}
+    @media(max-width:768px){
+      .sidebar{width:0;overflow:hidden;}
+      .stats-row{grid-template-columns:1fr 1fr;}
+      .page{padding:20px 16px;}
+      .topbar{padding:14px 16px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <a href="index.html">Dream<span>Job</span></a>
+  </div>
+
+  <div class="sb-profile">
+    <div class="sb-avatar">JD</div>
+    <div>
+      <div class="sb-user-name">James Doe</div>
+      <div class="sb-user-role">Frontend Developer</div>
+    </div>
+    <span class="sb-profile-badge">PRO</span>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-section-label">Main Menu</div>
+    <a class="sb-item active" onclick="showPage('dashboard',this)" href="#">
+      <span class="sb-icon">🏠</span> Dashboard
+    </a>
+    <a class="sb-item" onclick="showPage('applications',this)" href="#">
+      <span class="sb-icon">📋</span> My Applications
+      <span class="sb-badge">12</span>
+    </a>
+    <a class="sb-item" onclick="showPage('saved',this)" href="#">
+      <span class="sb-icon">❤️</span> Saved Jobs
+    </a>
+    <a class="sb-item" onclick="showPage('alerts',this)" href="#">
+      <span class="sb-icon">🔔</span> Job Alerts
+      <span class="sb-badge">3</span>
+    </a>
+    <a class="sb-item" href="jobs.html">
+      <span class="sb-icon">🔍</span> Browse Jobs
+    </a>
+
+    <div class="sb-section-label">Account</div>
+    <a class="sb-item" href="#">
+      <span class="sb-icon">👤</span> My Profile
+    </a>
+    <a class="sb-item" href="#">
+      <span class="sb-icon">📄</span> Resume / CV
+    </a>
+    <a class="sb-item" href="#">
+      <span class="sb-icon">⚙️</span> Settings
+    </a>
+  </nav>
+
+  <div class="sb-footer">
+    <a href="#" class="sb-footer-item">❓ Help Center</a>
+    <a href="login.html" class="sb-footer-item">🚪 Sign Out</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title" id="page-title">Good morning, James 👋</div>
+      <div class="topbar-sub" id="page-sub">Here's what's happening with your job search today.</div>
+    </div>
+    <div class="topbar-right">
+      <button class="notif-btn">🔔<span class="notif-dot"></span></button>
+      <a href="jobs.html" class="btn-sm">+ Find Jobs</a>
+    </div>
+  </div>
+
+  <!-- ──── DASHBOARD PAGE ──── -->
+  <div class="page active" id="page-dashboard">
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fff8f6;">📋</div>
+        <div class="stat-data">
+          <div class="stat-num">12</div>
+          <div class="stat-label">Applications Sent</div>
+          <div class="stat-change up">↑ 3 this week</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f0fdf4;">✅</div>
+        <div class="stat-data">
+          <div class="stat-num">3</div>
+          <div class="stat-label">Shortlisted</div>
+          <div class="stat-change up">↑ 1 new</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#eff6ff;">📅</div>
+        <div class="stat-data">
+          <div class="stat-num">2</div>
+          <div class="stat-label">Interviews Scheduled</div>
+          <div class="stat-change up">↑ This week</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fdf2f8;">❤️</div>
+        <div class="stat-data">
+          <div class="stat-num">8</div>
+          <div class="stat-label">Saved Jobs</div>
+          <div class="stat-change down">2 expired</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two col -->
+    <div class="two-col">
+      <div>
+        <!-- Recent Applications -->
+        <div class="section-card">
+          <div class="sec-header">
+            <span class="sec-title">Recent Applications</span>
+            <a href="#" class="sec-link" onclick="showPage('applications',null)">View All →</a>
+          </div>
+          <div class="app-item">
+            <div class="app-logo" style="background:#f0fdf4;">🟢</div>
+            <div class="app-info">
+              <div class="app-title">Senior Frontend Developer</div>
+              <div class="app-company">Google · Remote</div>
+              <div class="app-meta"><span>📅 Applied Jan 15</span><span>💰 $140k–$180k</span></div>
+            </div>
+            <div class="app-status">
+              <span class="status-badge status-interview">Interview</span>
+              <span class="app-date">2 days ago</span>
+            </div>
+          </div>
+          <div class="app-item">
+            <div class="app-logo" style="background:#fff7ed;">🎵</div>
+            <div class="app-info">
+              <div class="app-title">Data Scientist</div>
+              <div class="app-company">Spotify · Remote</div>
+              <div class="app-meta"><span>📅 Applied Jan 12</span><span>💰 $120k–$155k</span></div>
+            </div>
+            <div class="app-status">
+              <span class="status-badge status-shortlisted">Shortlisted</span>
+              <span class="app-date">5 days ago</span>
+            </div>
+          </div>
+          <div class="app-item">
+            <div class="app-logo" style="background:#eff6ff;">🛒</div>
+            <div class="app-info">
+              <div class="app-title">Product Manager</div>
+              <div class="app-company">Shopify · Toronto</div>
+              <div class="app-meta"><span>📅 Applied Jan 10</span><span>💰 $115k–$145k</span></div>
+            </div>
+            <div class="app-status">
+              <span class="status-badge status-pending">Pending</span>
+              <span class="app-date">1 week ago</span>
+            </div>
+          </div>
+          <div class="app-item">
+            <div class="app-logo" style="background:#fef2f2;">🔴</div>
+            <div class="app-info">
+              <div class="app-title">Backend Engineer</div>
+              <div class="app-company">Netflix · Los Gatos</div>
+              <div class="app-meta"><span>📅 Applied Jan 8</span><span>💰 $125k–$155k</span></div>
+            </div>
+            <div class="app-status">
+              <span class="status-badge status-rejected">Rejected</span>
+              <span class="app-date">9 days ago</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recommended Jobs -->
+        <div class="section-card">
+          <div class="sec-header">
+            <span class="sec-title">Recommended For You</span>
+            <a href="jobs.html" class="sec-link">See All →</a>
+          </div>
+          <div class="rec-item" onclick="window.location='job-detail.html'">
+            <div class="rec-logo" style="background:#f5f3ff;">💬</div>
+            <div class="rec-info">
+              <div class="rec-title">DevOps Engineer</div>
+              <div class="rec-company">Slack · Remote</div>
+              <div class="rec-tags"><span class="rec-tag">AWS</span><span class="rec-tag">Docker</span><span class="rec-tag">K8s</span></div>
+            </div>
+            <div class="rec-right">
+              <span class="rec-salary">$130k–$160k</span>
+              <span class="rec-match">94% match</span>
+            </div>
+          </div>
+          <div class="rec-item" onclick="window.location='job-detail.html'">
+            <div class="rec-logo" style="background:#fff7ed;">🎨</div>
+            <div class="rec-info">
+              <div class="rec-title">Senior UI Engineer</div>
+              <div class="rec-company">Figma · New York</div>
+              <div class="rec-tags"><span class="rec-tag">React</span><span class="rec-tag">TypeScript</span></div>
+            </div>
+            <div class="rec-right">
+              <span class="rec-salary">$115k–$145k</span>
+              <span class="rec-match">91% match</span>
+            </div>
+          </div>
+          <div class="rec-item" onclick="window.location='job-detail.html'">
+            <div class="rec-logo" style="background:#fdf2f8;">🟣</div>
+            <div class="rec-info">
+              <div class="rec-title">Staff Engineer</div>
+              <div class="rec-company">Stripe · Remote</div>
+              <div class="rec-tags"><span class="rec-tag">Node.js</span><span class="rec-tag">GraphQL</span></div>
+            </div>
+            <div class="rec-right">
+              <span class="rec-salary">$155k–$195k</span>
+              <span class="rec-match">88% match</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COL -->
+      <div>
+        <!-- Profile Completeness -->
+        <div class="section-card">
+          <div class="sec-header">
+            <span class="sec-title">Profile Completeness</span>
+            <a href="#" class="sec-link">Edit →</a>
+          </div>
+          <div class="profile-bar-wrap">
+            <div class="pb-header">
+              <span class="pb-label">Your profile strength</span>
+              <span class="pb-pct">72%</span>
+            </div>
+            <div class="pb-bar"><div class="pb-fill" style="width:72%;"></div></div>
+          </div>
+          <div class="profile-tasks">
+            <div class="pt-item">
+              <div class="pt-check pt-done">✓</div>
+              <span class="pt-text done">Add profile photo</span>
+              <span class="pt-points">+10%</span>
+            </div>
+            <div class="pt-item">
+              <div class="pt-check pt-done">✓</div>
+              <span class="pt-text done">Upload your CV</span>
+              <span class="pt-points">+15%</span>
+            </div>
+            <div class="pt-item">
+              <div class="pt-check pt-done">✓</div>
+              <span class="pt-text done">Add work experience</span>
+              <span class="pt-points">+20%</span>
+            </div>
+            <div class="pt-item">
+              <div class="pt-check pt-done">✓</div>
+              <span class="pt-text done">Add skills</span>
+              <span class="pt-points">+10%</span>
+            </div>
+            <div class="pt-item">
+              <div class="pt-check pt-todo"></div>
+              <span class="pt-text">Add education details</span>
+              <span class="pt-points">+10%</span>
+            </div>
+            <div class="pt-item">
+              <div class="pt-check pt-todo"></div>
+              <span class="pt-text">Write a bio summary</span>
+              <span class="pt-points">+8%</span>
+            </div>
+            <div class="pt-item">
+              <div class="pt-check pt-todo"></div>
+              <span class="pt-text">Add LinkedIn URL</span>
+              <span class="pt-points">+5%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="section-card">
+          <div class="sec-header">
+            <span class="sec-title">Recent Activity</span>
+          </div>
+          <div class="activity-feed">
+            <div class="af-item">
+              <div class="af-dot" style="background:#16a34a;"></div>
+              <div class="af-content">
+                <div class="af-text"><strong>Google</strong> moved your application to Interview stage</div>
+                <div class="af-time">2 hours ago</div>
+              </div>
+            </div>
+            <div class="af-item">
+              <div class="af-dot" style="background:#2563eb;"></div>
+              <div class="af-content">
+                <div class="af-text"><strong>Spotify</strong> shortlisted your application</div>
+                <div class="af-time">1 day ago</div>
+              </div>
+            </div>
+            <div class="af-item">
+              <div class="af-dot" style="background:var(--accent);"></div>
+              <div class="af-content">
+                <div class="af-text">New job alert: 5 new <strong>React Developer</strong> roles in Remote</div>
+                <div class="af-time">2 days ago</div>
+              </div>
+            </div>
+            <div class="af-item">
+              <div class="af-dot" style="background:#dc2626;"></div>
+              <div class="af-content">
+                <div class="af-text"><strong>Netflix</strong> reviewed and declined your application</div>
+                <div class="af-time">3 days ago</div>
+              </div>
+            </div>
+            <div class="af-item">
+              <div class="af-dot" style="background:var(--muted);"></div>
+              <div class="af-content">
+                <div class="af-text">You applied to <strong>Product Manager</strong> at Shopify</div>
+                <div class="af-time">1 week ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──── APPLICATIONS PAGE ──── -->
+  <div class="page" id="page-applications">
+    <div class="section-card">
+      <div class="sec-header">
+        <span class="sec-title">All Applications (12)</span>
+        <div style="display:flex;gap:10px;">
+          <select style="padding:7px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.82rem;outline:none;">
+            <option>All Status</option>
+            <option>Pending</option>
+            <option>Shortlisted</option>
+            <option>Interview</option>
+            <option>Rejected</option>
+          </select>
+        </div>
+      </div>
+      <div class="app-item">
+        <div class="app-logo" style="background:#f0fdf4;">🟢</div>
+        <div class="app-info">
+          <div class="app-title">Senior Frontend Developer</div>
+          <div class="app-company">Google · Remote</div>
+          <div class="app-meta"><span>📅 Applied Jan 15</span><span>💰 $140k–$180k</span><span>📍 Remote</span></div>
+        </div>
+        <div class="app-status"><span class="status-badge status-interview">Interview</span><span class="app-date">Jan 15</span></div>
+      </div>
+      <div class="app-item">
+        <div class="app-logo" style="background:#fff7ed;">🎵</div>
+        <div class="app-info">
+          <div class="app-title">Data Scientist</div>
+          <div class="app-company">Spotify · Remote</div>
+          <div class="app-meta"><span>📅 Applied Jan 12</span><span>💰 $120k–$155k</span></div>
+        </div>
+        <div class="app-status"><span class="status-badge status-shortlisted">Shortlisted</span><span class="app-date">Jan 12</span></div>
+      </div>
+      <div class="app-item">
+        <div class="app-logo" style="background:#eff6ff;">🛒</div>
+        <div class="app-info">
+          <div class="app-title">Product Manager</div>
+          <div class="app-company">Shopify · Toronto</div>
+          <div class="app-meta"><span>📅 Applied Jan 10</span><span>💰 $115k–$145k</span></div>
+        </div>
+        <div class="app-status"><span class="status-badge status-pending">Pending</span><span class="app-date">Jan 10</span></div>
+      </div>
+      <div class="app-item">
+        <div class="app-logo" style="background:#fef2f2;">🔴</div>
+        <div class="app-info">
+          <div class="app-title">Backend Engineer</div>
+          <div class="app-company">Netflix · Los Gatos</div>
+          <div class="app-meta"><span>📅 Applied Jan 8</span><span>💰 $125k–$155k</span></div>
+        </div>
+        <div class="app-status"><span class="status-badge status-rejected">Rejected</span><span class="app-date">Jan 8</span></div>
+      </div>
+      <div class="app-item">
+        <div class="app-logo" style="background:#f5f3ff;">💬</div>
+        <div class="app-info">
+          <div class="app-title">DevOps Engineer</div>
+          <div class="app-company">Slack · Remote</div>
+          <div class="app-meta"><span>📅 Applied Jan 6</span><span>💰 $130k–$160k</span></div>
+        </div>
+        <div class="app-status"><span class="status-badge status-pending">Pending</span><span class="app-date">Jan 6</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──── SAVED JOBS PAGE ──── -->
+  <div class="page" id="page-saved">
+    <div class="section-card">
+      <div class="sec-header">
+        <span class="sec-title">Saved Jobs (8)</span>
+        <a href="jobs.html" class="sec-link">Browse More →</a>
+      </div>
+      <div class="saved-item" onclick="window.location='job-detail.html'">
+        <div class="si-logo" style="background:#f0fdf4;">🟢</div>
+        <div class="si-info">
+          <div class="si-title">Senior Frontend Developer</div>
+          <div class="si-company">Google · Remote</div>
+          <div class="si-salary">$140k – $180k · Full-time</div>
+        </div>
+        <button class="si-unsave" onclick="event.stopPropagation();this.closest('.saved-item').remove()">✕</button>
+      </div>
+      <div class="saved-item" onclick="window.location='job-detail.html'">
+        <div class="si-logo" style="background:#f5f3ff;">💬</div>
+        <div class="si-info">
+          <div class="si-title">DevOps Engineer</div>
+          <div class="si-company">Slack · Remote</div>
+          <div class="si-salary">$130k – $160k · Full-time</div>
+        </div>
+        <button class="si-unsave" onclick="event.stopPropagation();this.closest('.saved-item').remove()">✕</button>
+      </div>
+      <div class="saved-item" onclick="window.location='job-detail.html'">
+        <div class="si-logo" style="background:#fff7ed;">🎨</div>
+        <div class="si-info">
+          <div class="si-title">Brand Designer</div>
+          <div class="si-company">Figma · New York</div>
+          <div class="si-salary">$90k – $115k · Full-time</div>
+        </div>
+        <button class="si-unsave" onclick="event.stopPropagation();this.closest('.saved-item').remove()">✕</button>
+      </div>
+      <div class="saved-item" onclick="window.location='job-detail.html'">
+        <div class="si-logo" style="background:#fdf2f8;">🟣</div>
+        <div class="si-info">
+          <div class="si-title">Staff Engineer</div>
+          <div class="si-company">Stripe · San Francisco</div>
+          <div class="si-salary">$155k – $195k · Full-time</div>
+        </div>
+        <button class="si-unsave" onclick="event.stopPropagation();this.closest('.saved-item').remove()">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──── ALERTS PAGE ──── -->
+  <div class="page" id="page-alerts">
+    <div class="section-card">
+      <div class="sec-header">
+        <span class="sec-title">My Job Alerts</span>
+        <button style="padding:8px 18px;border-radius:100px;background:var(--accent);color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:.82rem;cursor:pointer;">+ New Alert</button>
+      </div>
+      <div class="alert-item">
+        <div class="ai-icon">💻</div>
+        <div class="ai-info">
+          <div class="ai-label">React Developer · Remote</div>
+          <div class="ai-meta">Daily · $80k+ · Full-time · 5 new matches today</div>
+        </div>
+        <label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="alert-item">
+        <div class="ai-icon">🎨</div>
+        <div class="ai-info">
+          <div class="ai-label">UI/UX Designer · New York</div>
+          <div class="ai-meta">Weekly · Any salary · All types · 12 new matches</div>
+        </div>
+        <label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="alert-item">
+        <div class="ai-icon">📈</div>
+        <div class="ai-info">
+          <div class="ai-label">Product Manager · San Francisco</div>
+          <div class="ai-meta">Daily · $100k+ · Full-time · 3 new matches today</div>
+        </div>
+        <label class="toggle-switch"><input type="checkbox"/><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main -->
+
+<script>
+  function showPage(name, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    if(el) {
+      document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+      el.classList.add('active');
+    }
+    const titles = {
+      dashboard: ['Good morning, James 👋', "Here's what's happening with your job search today."],
+      applications: ['My Applications', 'Track the status of all your job applications.'],
+      saved: ['Saved Jobs', 'Jobs you have bookmarked for later.'],
+      alerts: ['Job Alerts', 'Manage your personalised job alert subscriptions.']
+    };
+    document.getElementById('page-title').textContent = titles[name][0];
+    document.getElementById('page-sub').textContent = titles[name][1];
+  }
+
+  // Animate profile bar on load
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const fill = document.querySelector('.pb-fill');
+      if(fill) fill.style.width = '72%';
+    }, 300);
+  });
+</script>
+</body>
+</html>

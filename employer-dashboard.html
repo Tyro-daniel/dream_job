@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DreamJob – Employer Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    :root{--bg:#f5f2eb;--ink:#1a1a2e;--accent:#ff5c35;--accent2:#4f46e5;--muted:#8b8680;--border:#e2ddd6;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh;}
+    .sidebar{width:255px;background:var(--ink);flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;}
+    .sb-logo{padding:26px 26px 20px;border-bottom:1px solid rgba(255,255,255,.07);}
+    .sb-logo a{font-family:'Syne',sans-serif;font-weight:800;font-size:1.35rem;color:#fff;text-decoration:none;}
+    .sb-logo a span{color:var(--accent);}
+    .sb-logo-sub{font-size:.68rem;color:rgba(255,255,255,.25);margin-top:3px;letter-spacing:.5px;text-transform:uppercase;}
+    .sb-profile{padding:16px 26px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:11px;}
+    .sb-avatar{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent2),#7c3aed);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+    .sb-name{font-size:.87rem;font-weight:600;color:#fff;}
+    .sb-role{font-size:.7rem;color:rgba(255,255,255,.35);margin-top:2px;}
+    .sb-nav{flex:1;padding:12px 0;}
+    .sb-lbl{font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.18);padding:12px 26px 5px;}
+    .sbi{display:flex;align-items:center;gap:11px;padding:11px 26px;cursor:pointer;color:rgba(255,255,255,.46);font-size:.85rem;font-weight:500;transition:all .2s;text-decoration:none;position:relative;}
+    .sbi:hover{background:rgba(255,255,255,.06);color:#fff;}
+    .sbi.active{background:rgba(255,92,53,.15);color:#fff;}
+    .sbi.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);border-radius:0 4px 4px 0;}
+    .sbi-icon{font-size:.98rem;width:19px;text-align:center;}
+    .sbi-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:.6rem;font-weight:700;padding:2px 6px;border-radius:100px;}
+    .sb-foot{padding:16px 26px;border-top:1px solid rgba(255,255,255,.07);}
+    .sb-fl{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.32);font-size:.79rem;cursor:pointer;padding:4px 0;text-decoration:none;transition:color .2s;}
+    .sb-fl:hover{color:#fff;}
+    .main{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
+    .topbar{background:#fff;border-bottom:1px solid var(--border);padding:15px 34px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .tb-left h2{font-family:'Syne',sans-serif;font-size:1.12rem;font-weight:800;}
+    .tb-left p{font-size:.78rem;color:var(--muted);margin-top:2px;}
+    .tb-right{display:flex;gap:11px;align-items:center;}
+    .notif{width:38px;height:38px;border-radius:11px;border:1.5px solid var(--border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.95rem;position:relative;}
+    .notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid #fff;}
+    .btn-post{padding:9px 20px;border-radius:100px;background:var(--accent);color:#fff;border:none;font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block;}
+    .btn-post:hover{background:#e04726;}
+    .pg{padding:26px 34px;display:none;}
+    .pg.active{display:block;}
+    .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+    .sc{background:#fff;border:1.5px solid var(--border);border-radius:15px;padding:20px;transition:all .2s;}
+    .sc:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.06);}
+    .sc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+    .sc-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+    .sc-trend{font-size:.71rem;font-weight:600;padding:3px 8px;border-radius:100px;}
+    .t-up{background:#f0fdf4;color:#16a34a;}
+    .sc-num{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;}
+    .sc-lbl{font-size:.77rem;color:var(--muted);margin-top:3px;}
+    .tcol{display:grid;grid-template-columns:1fr 300px;gap:18px;}
+    .card{background:#fff;border:1.5px solid var(--border);border-radius:18px;padding:22px;margin-bottom:18px;}
+    .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+    .ct{font-family:'Syne',sans-serif;font-size:.97rem;font-weight:700;}
+    .cl{font-size:.81rem;color:var(--accent);text-decoration:none;cursor:pointer;font-weight:500;}
+    .chart{height:170px;background:linear-gradient(to bottom,rgba(255,92,53,.06),transparent);border-radius:11px;overflow:hidden;}
+    .cbars{display:flex;align-items:flex-end;justify-content:space-between;height:100%;padding:16px 10px 0;}
+    .cbar{flex:1;margin:0 2px;border-radius:4px 4px 0 0;background:var(--accent);opacity:.6;cursor:pointer;transition:opacity .2s;}
+    .cbar:hover{opacity:1;}
+    .ai{display:flex;gap:13px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);}
+    .ai:last-child{border-bottom:none;}
+    .av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;font-weight:700;font-family:'Syne',sans-serif;color:#fff;}
+    .an{font-size:.88rem;font-weight:600;}
+    .ar{font-size:.76rem;color:var(--muted);margin-top:2px;}
+    .atags{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;}
+    .atag{font-size:.68rem;padding:2px 7px;background:var(--bg);border-radius:100px;color:var(--muted);}
+    .aacts{display:flex;gap:5px;}
+    .abtn{padding:5px 12px;border-radius:7px;border:1.5px solid var(--border);background:#fff;font-size:.72rem;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;font-weight:500;}
+    .abtn.g{border-color:#bbf7d0;color:#16a34a;background:#f0fdf4;}
+    .abtn.g:hover{background:#16a34a;color:#fff;border-color:#16a34a;}
+    .abtn.r{border-color:#fecaca;color:#dc2626;background:#fef2f2;}
+    .abtn.r:hover{background:#dc2626;color:#fff;border-color:#dc2626;}
+    .qi{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);}
+    .qi:last-child{border-bottom:none;}
+    .ql{font-size:.83rem;color:var(--muted);}
+    .qv{font-family:'Syne',sans-serif;font-weight:700;font-size:.92rem;}
+    .hbw{margin-bottom:13px;}
+    .hbt{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:5px;}
+    .hbp{font-weight:700;color:var(--accent);}
+    .hbb{height:7px;background:var(--bg);border-radius:100px;overflow:hidden;}
+    .hbf{height:100%;background:linear-gradient(90deg,var(--accent),#ff8a70);border-radius:100px;}
+    .jt{width:100%;border-collapse:collapse;}
+    .jt th{text-align:left;font-size:.71rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:0 10px 11px 0;border-bottom:1px solid var(--border);}
+    .jt td{padding:13px 10px 13px 0;border-bottom:1px solid var(--border);font-size:.84rem;vertical-align:middle;}
+    .jt tr:last-child td{border-bottom:none;}
+    .jtt{font-weight:600;}
+    .jtm{font-size:.74rem;color:var(--muted);margin-top:2px;}
+    .pill{font-size:.69rem;font-weight:700;padding:3px 10px;border-radius:100px;}
+    .pa{background:#f0fdf4;color:#16a34a;}
+    .pd{background:#f8f7f5;color:var(--muted);}
+    .pc{background:#fef2f2;color:#dc2626;}
+    .pp{background:#fffbeb;color:#d97706;}
+    .jtn{font-family:'Syne',sans-serif;font-weight:700;}
+    .ab{padding:5px 10px;border-radius:7px;border:1.5px solid var(--border);background:#fff;font-size:.71rem;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;margin-right:3px;}
+    .ab:hover{border-color:var(--accent);color:var(--accent);}
+    .ab.d:hover{border-color:#dc2626;color:#dc2626;}
+    .pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;}
+    .pcol{background:var(--bg);border-radius:13px;padding:13px;}
+    .phd{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;}
+    .phl{font-size:.78rem;font-weight:700;}
+    .phc{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:100px;}
+    .pcard{background:#fff;border:1.5px solid var(--border);border-radius:9px;padding:11px;margin-bottom:7px;cursor:grab;transition:all .2s;}
+    .pcard:hover{border-color:var(--accent);transform:translateY(-2px);}
+    .pcn{font-size:.81rem;font-weight:600;}
+    .pcs{font-size:.72rem;color:var(--muted);margin-top:2px;}
+    .pcd{font-size:.68rem;color:var(--muted);margin-top:5px;}
+    @media(max-width:1050px){.tcol{grid-template-columns:1fr;}.sg{grid-template-columns:1fr 1fr;}.pipeline{grid-template-columns:1fr 1fr;}}
+    @media(max-width:720px){.sidebar{display:none;}.pg{padding:14px;}.sg{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sb-logo"><a href="index.html">Dream<span>Job</span></a><div class="sb-logo-sub">Employer Portal</div></div>
+  <div class="sb-profile"><div class="sb-avatar">🏢</div><div><div class="sb-name">Acme Corp</div><div class="sb-role">HR Manager · Pro Plan</div></div></div>
+  <nav class="sb-nav">
+    <div class="sb-lbl">Hiring</div>
+    <a class="sbi active" onclick="showPg('overview',this)" href="#"><span class="sbi-icon">📊</span> Overview</a>
+    <a class="sbi" onclick="showPg('jobs',this)" href="#"><span class="sbi-icon">💼</span> My Job Posts <span class="sbi-badge">6</span></a>
+    <a class="sbi" onclick="showPg('applicants',this)" href="#"><span class="sbi-icon">👥</span> Applicants <span class="sbi-badge">48</span></a>
+    <a class="sbi" onclick="showPg('pipeline',this)" href="#"><span class="sbi-icon">📋</span> Hiring Pipeline</a>
+    <div class="sb-lbl">Company</div>
+    <a class="sbi" href="#"><span class="sbi-icon">🏢</span> Company Profile</a>
+    <a class="sbi" href="#"><span class="sbi-icon">💳</span> Billing & Plan</a>
+    <a class="sbi" href="#"><span class="sbi-icon">⚙️</span> Settings</a>
+  </nav>
+  <div class="sb-foot">
+    <a href="#" class="sb-fl">❓ Help Center</a>
+    <a href="login.html" class="sb-fl">🚪 Sign Out</a>
+  </div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="tb-left"><h2 id="pgt">Employer Dashboard</h2><p id="pgs">Welcome back, Acme Corp. Here's your hiring overview.</p></div>
+    <div class="tb-right"><div class="notif">🔔<span class="notif-dot"></span></div><a href="post-job.html" class="btn-post">+ Post a Job</a></div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="pg active" id="page-overview">
+    <div class="sg">
+      <div class="sc"><div class="sc-top"><div class="sc-icon" style="background:#fff8f6;">💼</div><span class="sc-trend t-up">+2 this week</span></div><div class="sc-num">6</div><div class="sc-lbl">Active Job Posts</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-icon" style="background:#eff6ff;">👥</div><span class="sc-trend t-up">+12 today</span></div><div class="sc-num">248</div><div class="sc-lbl">Total Applicants</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-icon" style="background:#f0fdf4;">✅</div><span class="sc-trend t-up">+3 this week</span></div><div class="sc-num">18</div><div class="sc-lbl">Shortlisted</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-icon" style="background:#f5f3ff;">📅</div><span class="sc-trend t-up">+2 set</span></div><div class="sc-num">5</div><div class="sc-lbl">Interviews Set</div></div>
+    </div>
+    <div class="tcol">
+      <div>
+        <div class="card">
+          <div class="ch"><span class="ct">Applications This Month</span><select style="font-size:.78rem;border:1px solid var(--border);border-radius:8px;padding:4px 8px;outline:none;"><option>Last 30 days</option><option>Last 7 days</option></select></div>
+          <div class="chart"><div class="cbars">
+            <div class="cbar" style="height:40%"></div><div class="cbar" style="height:55%"></div><div class="cbar" style="height:35%"></div>
+            <div class="cbar" style="height:70%"></div><div class="cbar" style="height:50%"></div><div class="cbar" style="height:80%"></div>
+            <div class="cbar" style="height:60%"></div><div class="cbar" style="height:45%"></div><div class="cbar" style="height:90%"></div>
+            <div class="cbar" style="height:65%"></div><div class="cbar" style="height:75%"></div><div class="cbar" style="height:55%"></div>
+            <div class="cbar" style="height:100%;opacity:1;"></div><div class="cbar" style="height:70%"></div>
+          </div></div>
+        </div>
+        <div class="card">
+          <div class="ch"><span class="ct">Recent Applicants</span><a class="cl" onclick="showPg('applicants',null)">View All →</a></div>
+          <div class="ai"><div class="av" style="background:linear-gradient(135deg,#ff5c35,#ff8a70);">S</div><div style="flex:1"><div class="an">Sarah Mitchell</div><div class="ar">Senior Frontend Dev · 5 yrs</div><div class="atags"><span class="atag">React</span><span class="atag">TypeScript</span></div></div><div class="aacts"><button class="abtn g">Shortlist</button><button class="abtn r">Decline</button></div></div>
+          <div class="ai"><div class="av" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);">J</div><div style="flex:1"><div class="an">James Chen</div><div class="ar">Data Scientist · 3 yrs</div><div class="atags"><span class="atag">Python</span><span class="atag">ML</span></div></div><div class="aacts"><button class="abtn g">Shortlist</button><button class="abtn r">Decline</button></div></div>
+          <div class="ai"><div class="av" style="background:linear-gradient(135deg,#16a34a,#4ade80);">A</div><div style="flex:1"><div class="an">Amara Osei</div><div class="ar">UX Designer · 6 yrs</div><div class="atags"><span class="atag">Figma</span><span class="atag">Research</span></div></div><div class="aacts"><button class="abtn g">Shortlist</button><button class="abtn r">Decline</button></div></div>
+          <div class="ai"><div class="av" style="background:linear-gradient(135deg,#d97706,#fbbf24);">R</div><div style="flex:1"><div class="an">Rafael Torres</div><div class="ar">Backend Engineer · 4 yrs</div><div class="atags"><span class="atag">PHP</span><span class="atag">MySQL</span></div></div><div class="aacts"><button class="abtn g">Shortlist</button><button class="abtn r">Decline</button></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="card"><div class="ch"><span class="ct">Quick Stats</span></div>
+          <div class="qi"><span class="ql">Avg. Apps / Job</span><span class="qv">41</span></div>
+          <div class="qi"><span class="ql">Time to Hire</span><span class="qv">18 days</span></div>
+          <div class="qi"><span class="ql">Response Rate</span><span class="qv">74%</span></div>
+          <div class="qi"><span class="ql">Offer Acceptance</span><span class="qv">88%</span></div>
+          <div class="qi"><span class="ql">Profile Views</span><span class="qv">1,240</span></div>
+          <div class="qi"><span class="ql">Job Views (30d)</span><span class="qv">8,430</span></div>
+        </div>
+        <div class="card"><div class="ch"><span class="ct">Posting Health</span></div>
+          <div class="hbw"><div class="hbt"><span>Profile Complete</span><span class="hbp">85%</span></div><div class="hbb"><div class="hbf" style="width:85%"></div></div></div>
+          <div class="hbw"><div class="hbt"><span>Response Rate</span><span class="hbp">74%</span></div><div class="hbb"><div class="hbf" style="width:74%"></div></div></div>
+          <div class="hbw"><div class="hbt"><span>Job Quality Score</span><span class="hbp">91%</span></div><div class="hbb"><div class="hbf" style="width:91%"></div></div></div>
+        </div>
+        <div class="card" style="text-align:center;"><div class="ch"><span class="ct">Top Job Post 🏆</span></div><div style="font-size:1.8rem;margin-bottom:7px;">💼</div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;">Senior Frontend Dev</div><div style="font-size:.79rem;color:var(--muted);margin-top:3px;">84 applications · 1,240 views</div><div style="font-size:.77rem;color:#16a34a;font-weight:600;margin-top:7px;">↑ 24% above average</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOBS PAGE -->
+  <div class="pg" id="page-jobs">
+    <div class="card">
+      <div class="ch"><span class="ct">My Job Posts (6)</span><a href="post-job.html" class="btn-post">+ Post New Job</a></div>
+      <table class="jt">
+        <thead><tr><th>Job Title</th><th>Status</th><th>Applicants</th><th>Posted</th><th>Deadline</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td><div class="jtt">Senior Frontend Developer</div><div class="jtm">Remote · Full-time · $140k–$180k</div></td><td><span class="pill pa">Active</span></td><td><span class="jtn">84</span></td><td>Jan 10</td><td>Mar 31</td><td><button class="ab">View</button><button class="ab">Edit</button><button class="ab d">Close</button></td></tr>
+          <tr><td><div class="jtt">Data Scientist</div><div class="jtm">Remote · Full-time · $120k–$155k</div></td><td><span class="pill pa">Active</span></td><td><span class="jtn">61</span></td><td>Jan 12</td><td>Feb 28</td><td><button class="ab">View</button><button class="ab">Edit</button><button class="ab d">Close</button></td></tr>
+          <tr><td><div class="jtt">UX Designer</div><div class="jtm">New York · Full-time · $90k–$115k</div></td><td><span class="pill pp">Paused</span></td><td><span class="jtn">38</span></td><td>Jan 5</td><td>Mar 15</td><td><button class="ab">View</button><button class="ab">Edit</button><button class="ab">Resume</button></td></tr>
+          <tr><td><div class="jtt">Backend Engineer</div><div class="jtm">Hybrid · Full-time · $125k–$155k</div></td><td><span class="pill pa">Active</span></td><td><span class="jtn">47</span></td><td>Jan 14</td><td>Apr 1</td><td><button class="ab">View</button><button class="ab">Edit</button><button class="ab d">Close</button></td></tr>
+          <tr><td><div class="jtt">Product Manager</div><div class="jtm">Toronto · Full-time · $115k–$145k</div></td><td><span class="pill pc">Closed</span></td><td><span class="jtn">102</span></td><td>Dec 10</td><td>Jan 10</td><td><button class="ab">View</button><button class="ab">Repost</button></td></tr>
+          <tr><td><div class="jtt">DevOps Engineer</div><div class="jtm">Remote · Full-time · $130k–$160k</div></td><td><span class="pill pd">Draft</span></td><td><span class="jtn">—</span></td><td>—</td><td>—</td><td><button class="ab">Edit</button><button class="ab" style="border-color:#bbf7d0;color:#16a34a;">Publish</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- APPLICANTS PAGE -->
+  <div class="pg" id="page-applicants">
+    <div class="card">
+      <div class="ch"><span class="ct">All Applicants (248)</span><div style="display:flex;gap:9px;"><select style="padding:6px 11px;border:1.5px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:.79rem;outline:none;background:#fff;"><option>All Jobs</option><option>Frontend Dev</option></select><select style="padding:6px 11px;border:1.5px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:.79rem;outline:none;background:#fff;"><option>All Status</option><option>New</option><option>Shortlisted</option><option>Interview</option></select></div></div>
+      <div class="ai"><div class="av" style="background:linear-gradient(135deg,#ff5c35,#ff8a70);">S</div><div style="flex:1"><div class="an">Sarah Mitchell</div><div class="ar">Frontend Developer · 5 yrs · Remote</div><div class="atags"><span class="atag">React</span><span class="atag">TypeScript</span><span class="atag">Node.js</span></div></div><div style="text-align:right;min-width:88px;margin-right:10px;"><span class="pill pa" style="display:block;text-align:center;margin-bottom:4px;">Shortlisted</span><div style="font-size:.7rem;color:var(--muted);">Jan 15</div></div><div class="aacts"><button class="abtn g">Interview</button><button class="abtn">CV</button><button class="abtn r">Decline</button></div></div>
+      <div class="ai"><div class="av" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);">J</div><div style="flex:1"><div class="an">James Chen</div><div class="ar">Data Scientist · 3 yrs · Remote</div><div class="atags"><span class="atag">Python</span><span class="atag">TensorFlow</span><span class="atag">SQL</span></div></div><div style="text-align:right;min-width:88px;margin-right:10px;"><span class="pill pp" style="display:block;text-align:center;margin-bottom:4px;">Interview</span><div style="font-size:.7rem;color:var(--muted);">Jan 13</div></div><div class="aacts"><button class="abtn g">✓ Hire</button><button class="abtn">CV</button><button class="abtn r">Decline</button></div></div>
+      <div class="ai"><div class="av" style="background:linear-gradient(135deg,#16a34a,#4ade80);">A</div><div style="flex:1"><div class="an">Amara Osei</div><div class="ar">UX Designer · 6 yrs · New York</div><div class="atags"><span class="atag">Figma</span><span class="atag">Research</span></div></div><div style="text-align:right;min-width:88px;margin-right:10px;"><span class="pill" style="background:#eff6ff;color:#2563eb;display:block;text-align:center;margin-bottom:4px;">New</span><div style="font-size:.7rem;color:var(--muted);">Jan 16</div></div><div class="aacts"><button class="abtn g">Shortlist</button><button class="abtn">CV</button><button class="abtn r">Decline</button></div></div>
+      <div class="ai"><div class="av" style="background:linear-gradient(135deg,#d97706,#fbbf24);">R</div><div style="flex:1"><div class="an">Rafael Torres</div><div class="ar">Backend Engineer · 4 yrs · Hybrid</div><div class="atags"><span class="atag">PHP</span><span class="atag">Laravel</span><span class="atag">MySQL</span></div></div><div style="text-align:right;min-width:88px;margin-right:10px;"><span class="pill" style="background:#eff6ff;color:#2563eb;display:block;text-align:center;margin-bottom:4px;">New</span><div style="font-size:.7rem;color:var(--muted);">Jan 16</div></div><div class="aacts"><button class="abtn g">Shortlist</button><button class="abtn">CV</button><button class="abtn r">Decline</button></div></div>
+    </div>
+  </div>
+
+  <!-- PIPELINE PAGE -->
+  <div class="pg" id="page-pipeline">
+    <div class="card">
+      <div class="ch"><span class="ct">Hiring Pipeline</span><select style="padding:6px 11px;border:1.5px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:.79rem;outline:none;background:#fff;"><option>All Jobs</option><option>Frontend Dev</option></select></div>
+      <div class="pipeline">
+        <div class="pcol"><div class="phd"><span class="phl">Applied</span><span class="phc" style="background:#eff6ff;color:#2563eb;">48</span></div><div class="pcard"><div class="pcn">Sarah Mitchell</div><div class="pcs">Frontend Dev</div><div class="pcd">Jan 15</div></div><div class="pcard"><div class="pcn">Rafael Torres</div><div class="pcs">Backend Eng</div><div class="pcd">Jan 16</div></div><div class="pcard"><div class="pcn">Lena Park</div><div class="pcs">Frontend Dev</div><div class="pcd">Jan 16</div></div></div>
+        <div class="pcol"><div class="phd"><span class="phl">Shortlisted</span><span class="phc" style="background:#fffbeb;color:#d97706;">18</span></div><div class="pcard"><div class="pcn">James Chen</div><div class="pcs">Data Scientist</div><div class="pcd">Jan 14</div></div><div class="pcard"><div class="pcn">Amara Osei</div><div class="pcs">UX Designer</div><div class="pcd">Jan 13</div></div></div>
+        <div class="pcol"><div class="phd"><span class="phl">Interview</span><span class="phc" style="background:#f0fdf4;color:#16a34a;">5</span></div><div class="pcard"><div class="pcn">Marcus Webb</div><div class="pcs">Frontend Dev</div><div class="pcd">Jan 12</div></div><div class="pcard"><div class="pcn">Priya Sharma</div><div class="pcs">Data Scientist</div><div class="pcd">Jan 11</div></div></div>
+        <div class="pcol"><div class="phd"><span class="phl">Offer Sent</span><span class="phc" style="background:#fff8f6;color:var(--accent);">2</span></div><div class="pcard"><div class="pcn">Tom Nguyen</div><div class="pcs">Backend Eng</div><div class="pcd">Jan 10</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  function showPg(n,el){
+    document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+n).classList.add('active');
+    if(el){document.querySelectorAll('.sbi').forEach(i=>i.classList.remove('active'));el.classList.add('active');}
+    const t={overview:['Employer Dashboard',"Welcome back, Acme Corp. Here's your hiring overview."],jobs:['My Job Posts','Manage your active, paused and closed listings.'],applicants:['All Applicants','Review and manage all candidates who applied.'],pipeline:['Hiring Pipeline',"Visualise every candidate's stage in your process."]};
+    document.getElementById('pgt').textContent=t[n][0];
+    document.getElementById('pgs').textContent=t[n][1];
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DreamJob – My Profile & CV</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    :root{--bg:#f5f2eb;--ink:#1a1a2e;--accent:#ff5c35;--accent2:#4f46e5;--muted:#8b8680;--border:#e2ddd6;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);}
+
+    nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 48px;background:rgba(245,242,235,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+    .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:var(--ink);text-decoration:none;}
+    .nav-logo span{color:var(--accent);}
+    .nav-right{display:flex;gap:10px;align-items:center;}
+    .btn{padding:9px 20px;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .2s;text-decoration:none;border:1.5px solid var(--border);background:transparent;color:var(--ink);}
+    .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .btn-primary:hover{background:#e04726;}
+    .btn:hover{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+    /* HEADER */
+    .profile-header{background:var(--ink);padding:0 48px;position:relative;overflow:hidden;}
+    .ph-deco{position:absolute;border-radius:50%;pointer-events:none;}
+    .ph-d1{width:500px;height:500px;background:radial-gradient(circle,rgba(255,92,53,.15) 0%,transparent 70%);top:-200px;right:-100px;}
+    .ph-d2{width:350px;height:350px;background:radial-gradient(circle,rgba(79,70,229,.2) 0%,transparent 70%);bottom:-100px;left:50px;}
+
+    .profile-hero{display:flex;align-items:flex-end;gap:32px;padding:48px 0 0;position:relative;z-index:2;max-width:1100px;}
+    .avatar-wrap{position:relative;flex-shrink:0;}
+    .big-avatar{width:120px;height:120px;border-radius:28px;background:linear-gradient(135deg,var(--accent),#ff8a70);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:2.8rem;font-weight:800;color:#fff;border:4px solid rgba(255,255,255,.1);}
+    .avatar-edit{position:absolute;bottom:-4px;right:-4px;width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.85rem;cursor:pointer;border:3px solid var(--ink);}
+    .profile-info{flex:1;padding-bottom:24px;}
+    .pi-name{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:#fff;letter-spacing:-.5px;}
+    .pi-title{font-size:1rem;color:rgba(255,255,255,.6);margin-top:4px;}
+    .pi-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;}
+    .pi-meta-item{display:flex;align-items:center;gap:6px;font-size:.84rem;color:rgba(255,255,255,.5);}
+    .pi-meta-item strong{color:rgba(255,255,255,.8);}
+    .profile-actions{display:flex;gap:10px;padding-bottom:24px;align-self:flex-end;}
+    .btn-edit{padding:10px 22px;border-radius:100px;background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.2);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.85rem;transition:all .2s;}
+    .btn-edit:hover{background:rgba(255,255,255,.2);}
+    .btn-dl{padding:10px 22px;border-radius:100px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;transition:all .2s;}
+    .btn-dl:hover{background:#e04726;}
+
+    /* TABS */
+    .profile-tabs{display:flex;gap:4px;padding-top:20px;position:relative;z-index:2;}
+    .ptab{padding:12px 24px;border-radius:12px 12px 0 0;font-size:.88rem;font-weight:500;cursor:pointer;color:rgba(255,255,255,.5);background:transparent;border:none;font-family:'DM Sans',sans-serif;transition:all .2s;}
+    .ptab.active{background:var(--bg);color:var(--ink);font-weight:600;}
+    .ptab:hover:not(.active){color:#fff;}
+
+    /* PROGRESS BAR */
+    .profile-progress{background:#fff;border-bottom:1px solid var(--border);padding:16px 48px;display:flex;align-items:center;gap:24px;}
+    .pp-label{font-size:.82rem;font-weight:600;white-space:nowrap;}
+    .pp-bar{flex:1;height:8px;background:var(--bg);border-radius:100px;overflow:hidden;}
+    .pp-fill{height:100%;background:linear-gradient(90deg,var(--accent),#ff8a70);border-radius:100px;width:72%;}
+    .pp-pct{font-size:.82rem;font-weight:700;color:var(--accent);white-space:nowrap;}
+    .pp-tip{font-size:.78rem;color:var(--muted);}
+
+    /* CONTENT */
+    .content{max-width:1100px;margin:0 auto;padding:32px 48px;display:grid;grid-template-columns:1fr 320px;gap:28px;}
+    .tab-page{display:none;}
+    .tab-page.active{display:block;}
+
+    /* SECTION CARDS */
+    .section-card{background:#fff;border:1.5px solid var(--border);border-radius:20px;padding:28px;margin-bottom:20px;}
+    .sc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+    .sc-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;}
+    .sc-edit{font-size:.8rem;color:var(--accent);cursor:pointer;font-weight:500;background:none;border:none;font-family:'DM Sans',sans-serif;}
+    .sc-add{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--accent);cursor:pointer;font-weight:600;background:none;border:none;font-family:'DM Sans',sans-serif;}
+
+    /* ABOUT */
+    .about-text{font-size:.92rem;line-height:1.8;color:var(--ink);}
+    .about-edit{width:100%;resize:vertical;padding:14px;border:1.5px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.92rem;line-height:1.8;outline:none;min-height:100px;display:none;}
+    .about-edit:focus{border-color:var(--accent);}
+
+    /* EXPERIENCE */
+    .exp-item{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);position:relative;}
+    .exp-item:last-child{border-bottom:none;padding-bottom:0;}
+    .exp-logo{width:48px;height:48px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;}
+    .exp-info{flex:1;}
+    .exp-title{font-weight:700;font-size:.95rem;}
+    .exp-company{font-size:.85rem;color:var(--muted);margin-top:2px;}
+    .exp-period{font-size:.8rem;color:var(--muted);margin-top:4px;}
+    .exp-desc{font-size:.85rem;line-height:1.7;color:var(--ink);margin-top:8px;}
+    .exp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+    .exp-tag{font-size:.73rem;padding:3px 10px;background:var(--bg);border-radius:100px;color:var(--muted);}
+    .exp-current{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:100px;background:#f0fdf4;color:#16a34a;margin-left:8px;}
+    .edit-item-btn{position:absolute;top:16px;right:0;background:none;border:none;cursor:pointer;font-size:.85rem;color:var(--muted);opacity:0;transition:opacity .2s;}
+    .exp-item:hover .edit-item-btn{opacity:1;}
+
+    /* EDUCATION */
+    .edu-item{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border);position:relative;}
+    .edu-item:last-child{border-bottom:none;}
+    .edu-icon{width:44px;height:44px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+    .edu-degree{font-weight:600;font-size:.92rem;}
+    .edu-school{font-size:.82rem;color:var(--muted);margin-top:2px;}
+    .edu-period{font-size:.78rem;color:var(--muted);margin-top:4px;}
+
+    /* SKILLS */
+    .skills-section{}
+    .skill-category{margin-bottom:20px;}
+    .skill-cat-label{font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+    .skills-tags{display:flex;flex-wrap:wrap;gap:8px;}
+    .skill-pill{display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--bg);border:1.5px solid var(--border);border-radius:100px;font-size:.85rem;font-weight:500;transition:all .2s;cursor:default;}
+    .skill-pill:hover{border-color:var(--accent);}
+    .skill-level{font-size:.7rem;color:var(--muted);font-weight:400;}
+    .skill-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+    /* LANGUAGES */
+    .lang-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);}
+    .lang-item:last-child{border-bottom:none;}
+    .lang-name{font-weight:600;font-size:.9rem;}
+    .lang-level{font-size:.8rem;color:var(--muted);}
+    .lang-bar-wrap{width:100px;}
+    .lang-bar{height:6px;background:var(--bg);border-radius:100px;overflow:hidden;}
+    .lang-bar-fill{height:100%;border-radius:100px;background:var(--accent2);}
+
+    /* CV PREVIEW SIDEBAR */
+    .cv-preview{background:#fff;border:1.5px solid var(--border);border-radius:20px;overflow:hidden;position:sticky;top:80px;}
+    .cv-prev-header{background:var(--ink);padding:20px;text-align:center;color:#fff;}
+    .cv-prev-title{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;margin-bottom:4px;}
+    .cv-prev-sub{font-size:.75rem;color:rgba(255,255,255,.5);}
+    .cv-prev-body{padding:20px;}
+    .cv-page{background:#fff;border:1px solid var(--border);border-radius:8px;padding:16px;font-size:.6rem;line-height:1.5;transform-origin:top center;}
+    .cv-page-name{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:800;color:var(--ink);}
+    .cv-page-title{font-size:.65rem;color:var(--muted);}
+    .cv-page-section{margin-top:10px;padding-top:8px;border-top:1px solid var(--border);}
+    .cv-page-section-title{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px;}
+    .cv-exp-name{font-size:.65rem;font-weight:700;}
+    .cv-exp-co{font-size:.6rem;color:var(--muted);}
+    .cv-skill-chip{display:inline-block;padding:1px 6px;background:var(--bg);border-radius:100px;font-size:.55rem;margin:1px;}
+    .cv-actions{padding:16px;display:flex;flex-direction:column;gap:8px;}
+    .cv-action-btn{width:100%;padding:11px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+    .cv-download{background:var(--accent);color:#fff;border:none;}
+    .cv-download:hover{background:#e04726;}
+    .cv-share{background:var(--bg);color:var(--ink);border:1.5px solid var(--border);}
+    .cv-share:hover{border-color:var(--accent);color:var(--accent);}
+    .cv-upload-section{padding:16px;border-top:1px solid var(--border);}
+    .cv-upload-label{font-size:.8rem;font-weight:600;margin-bottom:8px;display:block;}
+    .cv-upload-area{border:2px dashed var(--border);border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:all .2s;}
+    .cv-upload-area:hover{border-color:var(--accent);}
+    .cv-upload-icon{font-size:1.4rem;margin-bottom:4px;}
+    .cv-upload-text{font-size:.78rem;color:var(--muted);}
+    .cv-upload-text span{color:var(--accent);font-weight:600;}
+
+    /* MODAL-STYLE INLINE ADD FORM */
+    .add-form{background:var(--bg);border-radius:16px;padding:24px;margin-top:16px;display:none;}
+    .add-form.open{display:block;}
+    .af-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:16px;}
+    .af-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .af-group{display:flex;flex-direction:column;gap:6px;}
+    .af-group.full{grid-column:span 2;}
+    .af-group label{font-size:.78rem;font-weight:600;}
+    .af-group input,.af-group textarea,.af-group select{padding:10px 13px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.86rem;outline:none;transition:border-color .2s;background:#fff;width:100%;}
+    .af-group input:focus,.af-group textarea:focus{border-color:var(--accent);}
+    .af-group textarea{resize:vertical;min-height:70px;}
+    .af-actions{display:flex;gap:10px;margin-top:14px;}
+    .af-save{padding:10px 22px;border-radius:10px;background:var(--accent);color:#fff;border:none;font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;}
+    .af-cancel{padding:10px 18px;border-radius:10px;background:transparent;border:1.5px solid var(--border);font-family:'DM Sans',sans-serif;font-size:.85rem;cursor:pointer;}
+
+    /* CERTIFICATIONS */
+    .cert-item{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);}
+    .cert-item:last-child{border-bottom:none;}
+    .cert-icon{width:40px;height:40px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+    .cert-name{font-weight:600;font-size:.88rem;}
+    .cert-issuer{font-size:.78rem;color:var(--muted);margin-top:2px;}
+    .cert-date{font-size:.75rem;color:var(--muted);}
+    .cert-badge{margin-left:auto;font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:100px;background:#f0fdf4;color:#16a34a;white-space:nowrap;}
+
+    @media(max-width:960px){
+      .content{grid-template-columns:1fr;}
+      .cv-preview{position:static;}
+      nav{padding:14px 16px;}
+      .profile-header{padding:0 20px;}
+      .profile-hero{flex-wrap:wrap;}
+      .content{padding:24px 16px;}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Dream<span>Job</span></a>
+  <div class="nav-right">
+    <a href="seeker-dashboard.html" class="btn">← Dashboard</a>
+    <button class="btn btn-primary" onclick="downloadCV()">⬇ Download CV</button>
+  </div>
+</nav>
+
+<!-- PROFILE HEADER -->
+<div class="profile-header">
+  <div class="ph-deco ph-d1"></div>
+  <div class="ph-deco ph-d2"></div>
+  <div class="profile-hero">
+    <div class="avatar-wrap">
+      <div class="big-avatar">JD</div>
+      <div class="avatar-edit" onclick="document.getElementById('avatar-upload').click()">📷</div>
+      <input type="file" id="avatar-upload" style="display:none" accept="image/*"/>
+    </div>
+    <div class="profile-info">
+      <div class="pi-name">James Doe</div>
+      <div class="pi-title">Senior Frontend Developer · Open to Opportunities</div>
+      <div class="pi-meta">
+        <div class="pi-meta-item">📍 <strong>New York, NY</strong></div>
+        <div class="pi-meta-item">💼 <strong>6 years</strong> experience</div>
+        <div class="pi-meta-item">🎓 <strong>B.Sc. Computer Science</strong></div>
+        <div class="pi-meta-item">🔗 linkedin.com/in/jamesdoe</div>
+      </div>
+    </div>
+    <div class="profile-actions">
+      <button class="btn-edit" onclick="toggleAboutEdit()">✏️ Edit Profile</button>
+      <button class="btn-dl" onclick="downloadCV()">⬇ Download CV</button>
+    </div>
+  </div>
+
+  <div class="profile-tabs">
+    <button class="ptab active" onclick="switchTab('overview',this)">Overview</button>
+    <button class="ptab" onclick="switchTab('experience',this)">Experience</button>
+    <button class="ptab" onclick="switchTab('education',this)">Education</button>
+    <button class="ptab" onclick="switchTab('skills',this)">Skills</button>
+    <button class="ptab" onclick="switchTab('certifications',this)">Certifications</button>
+  </div>
+</div>
+
+<!-- PROGRESS BAR -->
+<div class="profile-progress">
+  <div class="pp-label">Profile Strength</div>
+  <div class="pp-bar"><div class="pp-fill"></div></div>
+  <div class="pp-pct">72%</div>
+  <div class="pp-tip">💡 Add education details to reach 82%</div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- LEFT: PROFILE SECTIONS -->
+  <div>
+
+    <!-- OVERVIEW TAB -->
+    <div class="tab-page active" id="tab-overview">
+      <!-- About -->
+      <div class="section-card">
+        <div class="sc-header">
+          <span class="sc-title">About Me</span>
+          <button class="sc-edit" onclick="toggleAboutEdit()">✏️ Edit</button>
+        </div>
+        <div class="about-text" id="about-text">
+          Passionate Senior Frontend Developer with 6+ years of experience building scalable, performant web applications. I specialize in React and TypeScript and love creating exceptional user experiences. Previously at Spotify and Acme Corp. Looking for my next challenge at a product-driven company.
+        </div>
+        <textarea class="about-edit" id="about-edit" oninput="syncAbout(this)">Passionate Senior Frontend Developer with 6+ years of experience building scalable, performant web applications. I specialize in React and TypeScript and love creating exceptional user experiences. Previously at Spotify and Acme Corp. Looking for my next challenge at a product-driven company.</textarea>
+        <div id="about-save-wrap" style="display:none;margin-top:12px;gap:8px;display:none;">
+          <button class="af-save" onclick="saveAbout()">Save</button>
+          <button class="af-cancel" onclick="toggleAboutEdit()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="section-card">
+        <div class="sc-header"><span class="sc-title">Contact Information</span><button class="sc-edit">✏️ Edit</button></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;">Email</div><div style="font-size:.9rem;font-weight:600;">james.doe@email.com</div></div>
+          <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;">Phone</div><div style="font-size:.9rem;font-weight:600;">+1 (555) 123-4567</div></div>
+          <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;">Location</div><div style="font-size:.9rem;font-weight:600;">New York, NY</div></div>
+          <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;">LinkedIn</div><div style="font-size:.9rem;font-weight:600;">linkedin.com/in/jamesdoe</div></div>
+          <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;">Portfolio</div><div style="font-size:.9rem;font-weight:600;">jamesdoe.dev</div></div>
+          <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;">GitHub</div><div style="font-size:.9rem;font-weight:600;">github.com/jamesdoe</div></div>
+        </div>
+      </div>
+
+      <!-- Job Preferences -->
+      <div class="section-card">
+        <div class="sc-header"><span class="sc-title">Job Preferences</span><button class="sc-edit">✏️ Edit</button></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;">Desired Role</div><div style="font-size:.9rem;font-weight:600;">Senior Frontend Developer</div></div>
+          <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;">Work Type</div><div style="font-size:.9rem;font-weight:600;">Full-time · Remote</div></div>
+          <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;">Expected Salary</div><div style="font-size:.9rem;font-weight:600;color:var(--accent);">$120k – $160k</div></div>
+          <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;">Available From</div><div style="font-size:.9rem;font-weight:600;">Immediately</div></div>
+          <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;">Open to Relocate</div><div style="font-size:.9rem;font-weight:600;">No</div></div>
+          <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;">Status</div><div style="font-size:.9rem;"><span style="background:#f0fdf4;color:#16a34a;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:100px;">🟢 Open to offers</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE TAB -->
+    <div class="tab-page" id="tab-experience">
+      <div class="section-card">
+        <div class="sc-header">
+          <span class="sc-title">Work Experience</span>
+          <button class="sc-add" onclick="toggleAddForm('exp-form')">+ Add Experience</button>
+        </div>
+
+        <!-- Add Form -->
+        <div class="add-form" id="exp-form">
+          <div class="af-title">Add Work Experience</div>
+          <div class="af-grid">
+            <div class="af-group"><label>Job Title</label><input type="text" placeholder="e.g. Senior Developer"/></div>
+            <div class="af-group"><label>Company</label><input type="text" placeholder="e.g. Google"/></div>
+            <div class="af-group"><label>Start Date</label><input type="month"/></div>
+            <div class="af-group"><label>End Date</label><input type="month" placeholder="Leave blank if current"/></div>
+            <div class="af-group"><label>Location</label><input type="text" placeholder="e.g. New York or Remote"/></div>
+            <div class="af-group"><label>Employment Type</label><select><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option></select></div>
+            <div class="af-group full"><label>Description</label><textarea placeholder="Describe your responsibilities and achievements..."></textarea></div>
+          </div>
+          <div class="af-actions">
+            <button class="af-save" onclick="saveExp()">Save Experience</button>
+            <button class="af-cancel" onclick="toggleAddForm('exp-form')">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Items -->
+        <div class="exp-item">
+          <div class="exp-logo" style="background:#f0fdf4;">🟢</div>
+          <div class="exp-info">
+            <div style="display:flex;align-items:center;"><span class="exp-title">Senior Frontend Developer</span><span class="exp-current">Current</span></div>
+            <div class="exp-company">Google LLC · Remote</div>
+            <div class="exp-period">Jan 2023 – Present · 2 yrs</div>
+            <div class="exp-desc">Led frontend development for Google's internal tooling platform. Built reusable component libraries with React and TypeScript. Improved page load speeds by 42% through performance optimization.</div>
+            <div class="exp-tags"><span class="exp-tag">React</span><span class="exp-tag">TypeScript</span><span class="exp-tag">GraphQL</span><span class="exp-tag">Performance</span></div>
+          </div>
+          <button class="edit-item-btn">✏️</button>
+        </div>
+        <div class="exp-item">
+          <div class="exp-logo" style="background:#fff7ed;">🎵</div>
+          <div class="exp-info">
+            <div class="exp-title">Frontend Developer</div>
+            <div class="exp-company">Spotify · New York, NY</div>
+            <div class="exp-period">Mar 2020 – Dec 2022 · 2 yrs 9 mos</div>
+            <div class="exp-desc">Built and maintained Spotify's Web Player. Collaborated with design teams to implement pixel-perfect interfaces. Mentored 3 junior developers.</div>
+            <div class="exp-tags"><span class="exp-tag">React</span><span class="exp-tag">JavaScript</span><span class="exp-tag">CSS-in-JS</span></div>
+          </div>
+          <button class="edit-item-btn">✏️</button>
+        </div>
+        <div class="exp-item">
+          <div class="exp-logo" style="background:#eff6ff;">🔵</div>
+          <div class="exp-info">
+            <div class="exp-title">Junior Web Developer</div>
+            <div class="exp-company">Acme Corp · New York, NY</div>
+            <div class="exp-period">Jun 2018 – Feb 2020 · 1 yr 8 mos</div>
+            <div class="exp-desc">Developed responsive web apps using React and REST APIs. Participated in agile sprints and code reviews.</div>
+            <div class="exp-tags"><span class="exp-tag">HTML/CSS</span><span class="exp-tag">JavaScript</span><span class="exp-tag">React</span></div>
+          </div>
+          <button class="edit-item-btn">✏️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDUCATION TAB -->
+    <div class="tab-page" id="tab-education">
+      <div class="section-card">
+        <div class="sc-header">
+          <span class="sc-title">Education</span>
+          <button class="sc-add" onclick="toggleAddForm('edu-form')">+ Add Education</button>
+        </div>
+        <div class="add-form" id="edu-form">
+          <div class="af-title">Add Education</div>
+          <div class="af-grid">
+            <div class="af-group"><label>Degree</label><input type="text" placeholder="e.g. B.Sc. Computer Science"/></div>
+            <div class="af-group"><label>Institution</label><input type="text" placeholder="e.g. MIT"/></div>
+            <div class="af-group"><label>Start Year</label><input type="number" placeholder="2014"/></div>
+            <div class="af-group"><label>End Year</label><input type="number" placeholder="2018"/></div>
+            <div class="af-group full"><label>Notes (optional)</label><input type="text" placeholder="e.g. GPA: 3.8, Graduated with Honours"/></div>
+          </div>
+          <div class="af-actions">
+            <button class="af-save" onclick="toggleAddForm('edu-form')">Save</button>
+            <button class="af-cancel" onclick="toggleAddForm('edu-form')">Cancel</button>
+          </div>
+        </div>
+        <div class="edu-item">
+          <div class="edu-icon" style="background:#eff6ff;">🎓</div>
+          <div>
+            <div class="edu-degree">B.Sc. Computer Science</div>
+            <div class="edu-school">Massachusetts Institute of Technology (MIT)</div>
+            <div class="edu-period">2014 – 2018 · GPA: 3.8 · Dean's List</div>
+          </div>
+        </div>
+        <div class="edu-item">
+          <div class="edu-icon" style="background:#fdf2f8;">📚</div>
+          <div>
+            <div class="edu-degree">High School Diploma</div>
+            <div class="edu-school">Lincoln High School, New York</div>
+            <div class="edu-period">2010 – 2014 · Honors</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SKILLS TAB -->
+    <div class="tab-page" id="tab-skills">
+      <div class="section-card">
+        <div class="sc-header"><span class="sc-title">Skills & Expertise</span><button class="sc-add" onclick="toggleAddForm('skill-form')">+ Add Skill</button></div>
+        <div class="add-form" id="skill-form">
+          <div class="af-title">Add Skill</div>
+          <div class="af-grid">
+            <div class="af-group"><label>Skill Name</label><input type="text" placeholder="e.g. Vue.js"/></div>
+            <div class="af-group"><label>Proficiency</label><select><option>Beginner</option><option>Intermediate</option><option selected>Advanced</option><option>Expert</option></select></div>
+          </div>
+          <div class="af-actions">
+            <button class="af-save" onclick="toggleAddForm('skill-form')">Save</button>
+            <button class="af-cancel" onclick="toggleAddForm('skill-form')">Cancel</button>
+          </div>
+        </div>
+        <div class="skill-category">
+          <div class="skill-cat-label">Frontend</div>
+          <div class="skills-tags">
+            <div class="skill-pill"><div class="skill-dot" style="background:var(--accent);"></div>React <span class="skill-level">Expert</span></div>
+            <div class="skill-pill"><div class="skill-dot" style="background:var(--accent);"></div>TypeScript <span class="skill-level">Expert</span></div>
+            <div class="skill-pill"><div class="skill-dot" style="background:#f59e0b;"></div>Vue.js <span class="skill-level">Advanced</span></div>
+            <div class="skill-pill"><div class="skill-dot" style="background:#f59e0b;"></div>Next.js <span class="skill-level">Advanced</span></div>
+            <div class="skill-pill"><div class="skill-dot" style="background:var(--accent2);"></div>CSS / SASS <span class="skill-level">Expert</span></div>
+          </div>
+        </div>
+        <div class="skill-category">
+          <div class="skill-cat-label">Backend & Tools</div>
+          <div class="skills-tags">
+            <div class="skill-pill"><div class="skill-dot" style="background:#f59e0b;"></div>Node.js <span class="skill-level">Advanced</span></div>
+            <div class="skill-pill"><div class="skill-dot" style="background:#16a34a;"></div>GraphQL <span class="skill-level">Intermediate</span></div>
+            <div class="skill-pill"><div class="skill-dot" style="background:#16a34a;"></div>MySQL <span class="skill-level">Intermediate</span></div>
+            <div class="skill-pill"><div class="skill-dot" style="background:#16a34a;"></div>Git / GitHub <span class="skill-level">Advanced</span></div>
+            <div class="skill-pill"><div class="skill-dot" style="background:#16a34a;"></div>Docker <span class="skill-level">Beginner</span></div>
+          </div>
+        </div>
+        <div class="skill-category">
+          <div class="skill-cat-label">Languages</div>
+          <div class="lang-item"><span class="lang-name">English</span><span class="lang-level">Native</span><div class="lang-bar-wrap"><div class="lang-bar"><div class="lang-bar-fill" style="width:100%;"></div></div></div></div>
+          <div class="lang-item"><span class="lang-name">Spanish</span><span class="lang-level">Conversational</span><div class="lang-bar-wrap"><div class="lang-bar"><div class="lang-bar-fill" style="width:55%;"></div></div></div></div>
+          <div class="lang-item"><span class="lang-name">French</span><span class="lang-level">Basic</span><div class="lang-bar-wrap"><div class="lang-bar"><div class="lang-bar-fill" style="width:25%;"></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CERTIFICATIONS TAB -->
+    <div class="tab-page" id="tab-certifications">
+      <div class="section-card">
+        <div class="sc-header"><span class="sc-title">Certifications</span><button class="sc-add" onclick="toggleAddForm('cert-form')">+ Add Certification</button></div>
+        <div class="add-form" id="cert-form">
+          <div class="af-title">Add Certification</div>
+          <div class="af-grid">
+            <div class="af-group"><label>Certification Name</label><input type="text" placeholder="e.g. AWS Solutions Architect"/></div>
+            <div class="af-group"><label>Issuing Organization</label><input type="text" placeholder="e.g. Amazon Web Services"/></div>
+            <div class="af-group"><label>Issue Date</label><input type="month"/></div>
+            <div class="af-group"><label>Expiry Date (if any)</label><input type="month"/></div>
+          </div>
+          <div class="af-actions">
+            <button class="af-save" onclick="toggleAddForm('cert-form')">Save</button>
+            <button class="af-cancel" onclick="toggleAddForm('cert-form')">Cancel</button>
+          </div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-icon">☁️</div>
+          <div style="flex:1;">
+            <div class="cert-name">AWS Certified Solutions Architect</div>
+            <div class="cert-issuer">Amazon Web Services</div>
+            <div class="cert-date">Issued Jan 2024</div>
+          </div>
+          <span class="cert-badge">Valid</span>
+        </div>
+        <div class="cert-item">
+          <div class="cert-icon">⚛️</div>
+          <div style="flex:1;">
+            <div class="cert-name">Meta Frontend Developer Certificate</div>
+            <div class="cert-issuer">Meta (Coursera)</div>
+            <div class="cert-date">Issued Aug 2022</div>
+          </div>
+          <span class="cert-badge">Valid</span>
+        </div>
+        <div class="cert-item">
+          <div class="cert-icon">🎨</div>
+          <div style="flex:1;">
+            <div class="cert-name">Google UX Design Certificate</div>
+            <div class="cert-issuer">Google (Coursera)</div>
+            <div class="cert-date">Issued Mar 2021</div>
+          </div>
+          <span class="cert-badge">Valid</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end left -->
+
+  <!-- RIGHT: CV SIDEBAR -->
+  <div>
+    <div class="cv-preview">
+      <div class="cv-prev-header">
+        <div class="cv-prev-title">📄 Your CV / Resume</div>
+        <div class="cv-prev-sub">Auto-generated from your profile</div>
+      </div>
+      <div style="padding:16px;">
+        <div class="cv-page">
+          <div class="cv-page-name">James Doe</div>
+          <div class="cv-page-title">Senior Frontend Developer · james.doe@email.com · New York, NY</div>
+          <div class="cv-page-section">
+            <div class="cv-page-section-title">Experience</div>
+            <div class="cv-exp-name">Senior Frontend Developer</div>
+            <div class="cv-exp-co">Google LLC · Jan 2023 – Present</div>
+            <div style="margin-top:6px;">
+              <div class="cv-exp-name">Frontend Developer</div>
+              <div class="cv-exp-co">Spotify · Mar 2020 – Dec 2022</div>
+            </div>
+          </div>
+          <div class="cv-page-section">
+            <div class="cv-page-section-title">Education</div>
+            <div class="cv-exp-name">B.Sc. Computer Science</div>
+            <div class="cv-exp-co">MIT · 2014 – 2018</div>
+          </div>
+          <div class="cv-page-section">
+            <div class="cv-page-section-title">Skills</div>
+            <span class="cv-skill-chip">React</span>
+            <span class="cv-skill-chip">TypeScript</span>
+            <span class="cv-skill-chip">Node.js</span>
+            <span class="cv-skill-chip">GraphQL</span>
+            <span class="cv-skill-chip">Next.js</span>
+          </div>
+        </div>
+      </div>
+      <div class="cv-actions">
+        <button class="cv-action-btn cv-download" onclick="downloadCV()">⬇ Download PDF</button>
+        <button class="cv-action-btn cv-share" onclick="shareCV()">🔗 Share Profile Link</button>
+      </div>
+      <div class="cv-upload-section">
+        <span class="cv-upload-label">Or upload your own CV</span>
+        <div class="cv-upload-area" onclick="document.getElementById('cv-file').click()">
+          <div class="cv-upload-icon">📤</div>
+          <div class="cv-upload-text"><span>Upload CV</span> (PDF or DOC)</div>
+        </div>
+        <input type="file" id="cv-file" style="display:none" accept=".pdf,.doc,.docx" onchange="showCVName(this)"/>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end content -->
+
+<script>
+  function switchTab(name, el) {
+    document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  let aboutEditing = false;
+  function toggleAboutEdit() {
+    aboutEditing = !aboutEditing;
+    document.getElementById('about-text').style.display = aboutEditing ? 'none' : 'block';
+    document.getElementById('about-edit').style.display = aboutEditing ? 'block' : 'none';
+    document.getElementById('about-save-wrap').style.display = aboutEditing ? 'flex' : 'none';
+  }
+
+  function syncAbout(el) {
+    document.getElementById('about-text').textContent = el.value;
+  }
+
+  function saveAbout() {
+    toggleAboutEdit();
+  }
+
+  function toggleAddForm(id) {
+    const form = document.getElementById(id);
+    form.classList.toggle('open');
+  }
+
+  function saveExp() {
+    toggleAddForm('exp-form');
+  }
+
+  function downloadCV() {
+    alert('CV Download\n\nIn production, connect to:\nGET /api/cv/download.php\n\nThis will generate a PDF from your profile data using a library like TCPDF or Dompdf.');
+  }
+
+  function shareCV() {
+    navigator.clipboard.writeText('https://dreamjob.com/profile/jamesdoe').catch(()=>{});
+    alert('Profile link copied!\nhttps://dreamjob.com/profile/jamesdoe');
+  }
+
+  function showCVName(input) {
+    if(input.files[0]) {
+      const area = input.previousElementSibling;
+      area.innerHTML = '<div class="cv-upload-icon">✅</div><div class="cv-upload-text">' + input.files[0].name + '</div>';
+    }
+  }
+</script>
+</body>
+</html>

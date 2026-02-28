@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DreamJob – Senior Frontend Developer at Google</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    :root{--bg:#f5f2eb;--ink:#1a1a2e;--accent:#ff5c35;--accent2:#4f46e5;--muted:#8b8680;--card:#fff;--border:#e2ddd6;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);}
+
+    nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 48px;background:rgba(245,242,235,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+    .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:var(--ink);text-decoration:none;}
+    .nav-logo span{color:var(--accent);}
+    .breadcrumb{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--muted);}
+    .breadcrumb a{color:var(--muted);text-decoration:none;}
+    .breadcrumb a:hover{color:var(--accent);}
+    .breadcrumb span{color:var(--ink);font-weight:500;}
+    .nav-right{display:flex;gap:10px;}
+    .btn{padding:9px 20px;border-radius:100px;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .2s;text-decoration:none;border:1.5px solid var(--border);background:transparent;color:var(--ink);font-family:'DM Sans',sans-serif;}
+    .btn:hover{background:var(--ink);color:#fff;border-color:var(--ink);}
+    .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .btn-primary:hover{background:#e04726;}
+
+    /* HERO BANNER */
+    .job-banner{background:var(--ink);padding:48px;color:#fff;position:relative;overflow:hidden;}
+    .jb-deco{position:absolute;border-radius:50%;pointer-events:none;}
+    .jb-deco-1{width:400px;height:400px;background:radial-gradient(circle,rgba(255,92,53,.15) 0%,transparent 70%);top:-150px;right:-100px;}
+    .jb-deco-2{width:300px;height:300px;background:radial-gradient(circle,rgba(79,70,229,.2) 0%,transparent 70%);bottom:-80px;left:200px;}
+
+    .jb-inner{max-width:900px;position:relative;z-index:2;}
+    .jb-top{display:flex;align-items:flex-start;gap:24px;margin-bottom:28px;}
+    .company-logo{width:80px;height:80px;border-radius:20px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:2.4rem;flex-shrink:0;border:2px solid rgba(255,255,255,.1);}
+    .jb-info{}
+    .jb-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+    .jb-tag{font-size:.72rem;font-weight:600;padding:4px 12px;border-radius:100px;}
+    .tag-featured{background:rgba(255,92,53,.25);color:#ff8a70;}
+    .tag-full{background:rgba(79,70,229,.25);color:#a5b4fc;}
+    .tag-remote{background:rgba(16,185,129,.2);color:#6ee7b7;}
+    .jb-title{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;letter-spacing:-.5px;color:#fff;}
+    .jb-company{font-size:1rem;color:rgba(255,255,255,.6);margin-top:4px;}
+    .jb-company a{color:rgba(255,255,255,.7);text-decoration:none;font-weight:500;}
+    .jb-company a:hover{color:var(--accent);}
+
+    .jb-meta{display:flex;gap:28px;flex-wrap:wrap;}
+    .jb-meta-item{display:flex;align-items:center;gap:8px;font-size:.88rem;color:rgba(255,255,255,.6);}
+    .jb-meta-item strong{color:#fff;font-weight:600;}
+
+    .jb-actions{display:flex;gap:12px;align-items:center;margin-top:32px;}
+    .apply-big{padding:16px 40px;border-radius:14px;background:var(--accent);color:#fff;border:none;font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;}
+    .apply-big:hover{background:#e04726;transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,92,53,.4);}
+    .save-big{padding:16px 20px;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.15);cursor:pointer;font-size:1.1rem;transition:all .2s;}
+    .save-big:hover{background:rgba(255,255,255,.15);}
+    .share-big{padding:16px 20px;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.15);cursor:pointer;font-size:1.1rem;transition:all .2s;}
+    .share-big:hover{background:rgba(255,255,255,.15);}
+    .deadline-note{font-size:.82rem;color:rgba(255,255,255,.4);}
+
+    /* CONTENT LAYOUT */
+    .content{max-width:1100px;margin:0 auto;padding:40px 48px;display:grid;grid-template-columns:1fr 340px;gap:32px;align-items:start;}
+
+    /* LEFT: JOB CONTENT */
+    .job-content{}
+    .jc-section{background:#fff;border:1.5px solid var(--border);border-radius:20px;padding:32px;margin-bottom:24px;}
+    .jcs-title{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+    .jcs-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+    .job-desc{font-size:.93rem;line-height:1.8;color:#3a3a4a;}
+    .job-desc p{margin-bottom:14px;}
+    .job-desc ul,.job-desc ol{padding-left:24px;margin-bottom:14px;}
+    .job-desc li{margin-bottom:6px;}
+    .job-desc h3{font-family:'Syne',sans-serif;font-weight:700;margin:20px 0 10px;}
+
+    .skills-grid{display:flex;flex-wrap:wrap;gap:10px;}
+    .skill-tag{padding:8px 18px;background:var(--bg);border:1.5px solid var(--border);border-radius:100px;font-size:.85rem;font-weight:500;color:var(--ink);transition:all .2s;cursor:default;}
+    .skill-tag:hover{border-color:var(--accent);color:var(--accent);}
+    .skill-tag.required{background:#fff8f6;border-color:#ffd0c4;color:var(--accent);}
+
+    .benefits-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .benefit-item{display:flex;align-items:flex-start;gap:12px;padding:14px;background:var(--bg);border-radius:12px;}
+    .benefit-icon{font-size:1.3rem;flex-shrink:0;}
+    .benefit-text{}
+    .benefit-title{font-size:.88rem;font-weight:600;}
+    .benefit-sub{font-size:.8rem;color:var(--muted);margin-top:2px;}
+
+    /* Apply form modal-inline */
+    .apply-section{background:linear-gradient(135deg,#1a1a2e 0%,#2d2b55 100%);border-radius:20px;padding:32px;color:#fff;}
+    .as-title{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:700;margin-bottom:6px;}
+    .as-sub{font-size:.85rem;color:rgba(255,255,255,.5);margin-bottom:24px;}
+    .as-form{}
+    .as-group{margin-bottom:16px;}
+    .as-group label{display:block;font-size:.8rem;font-weight:600;color:rgba(255,255,255,.6);margin-bottom:7px;}
+    .as-group input,.as-group textarea,.as-group select{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.07);color:#fff;font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s;}
+    .as-group input:focus,.as-group textarea:focus,.as-group select:focus{border-color:var(--accent);}
+    .as-group input::placeholder,.as-group textarea::placeholder{color:rgba(255,255,255,.3);}
+    .as-group textarea{resize:vertical;min-height:80px;}
+    .as-group select option{background:#1a1a2e;}
+    .upload-area{border:2px dashed rgba(255,255,255,.15);border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;}
+    .upload-area:hover{border-color:var(--accent);background:rgba(255,92,53,.07);}
+    .upload-icon{font-size:1.8rem;margin-bottom:8px;}
+    .upload-text{font-size:.85rem;color:rgba(255,255,255,.6);}
+    .upload-text span{color:var(--accent);font-weight:600;}
+    .upload-hint{font-size:.75rem;color:rgba(255,255,255,.3);margin-top:4px;}
+    .submit-application{width:100%;padding:15px;border-radius:12px;background:var(--accent);color:#fff;border:none;font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:8px;transition:all .2s;}
+    .submit-application:hover{background:#e04726;transform:translateY(-1px);}
+
+    /* RIGHT SIDEBAR */
+    .job-sidebar{}
+    .sidebar-card{background:#fff;border:1.5px solid var(--border);border-radius:20px;padding:24px;margin-bottom:20px;}
+    .sc-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:18px;}
+
+    .job-detail-items{}
+    .jdi-row{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);}
+    .jdi-row:last-child{border-bottom:none;}
+    .jdi-label{font-size:.82rem;color:var(--muted);}
+    .jdi-value{font-size:.88rem;font-weight:600;text-align:right;max-width:60%;}
+    .jdi-value.salary{color:var(--accent);font-family:'Syne',sans-serif;}
+
+    .company-card{text-align:center;}
+    .cc-logo{width:72px;height:72px;border-radius:18px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin:0 auto 14px;}
+    .cc-name{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;}
+    .cc-industry{font-size:.82rem;color:var(--muted);margin-top:4px;}
+    .cc-stats{display:flex;justify-content:center;gap:24px;margin:18px 0;padding:18px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+    .cc-stat-num{font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;color:var(--ink);}
+    .cc-stat-label{font-size:.73rem;color:var(--muted);margin-top:2px;}
+    .cc-desc{font-size:.83rem;color:var(--muted);line-height:1.6;text-align:left;margin-bottom:16px;}
+    .view-company{width:100%;padding:11px;border-radius:10px;border:1.5px solid var(--border);background:transparent;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;transition:all .2s;}
+    .view-company:hover{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+    .similar-jobs{}
+    .sj-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .2s;}
+    .sj-item:last-child{border-bottom:none;}
+    .sj-item:hover .sj-title{color:var(--accent);}
+    .sj-logo{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+    .sj-info{}
+    .sj-title{font-size:.88rem;font-weight:600;transition:color .2s;}
+    .sj-company{font-size:.78rem;color:var(--muted);margin-top:2px;}
+    .sj-salary{font-size:.78rem;color:var(--accent);font-weight:600;margin-top:4px;}
+
+    .share-card{text-align:center;}
+    .share-btns{display:flex;gap:10px;justify-content:center;margin-top:14px;}
+    .share-btn{flex:1;padding:10px 8px;border-radius:10px;border:1.5px solid var(--border);background:#fff;cursor:pointer;font-size:.8rem;font-weight:500;transition:all .2s;font-family:'DM Sans',sans-serif;}
+    .share-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+    @media(max-width:960px){
+      .content{grid-template-columns:1fr;padding:24px 16px;}
+      .job-banner{padding:32px 20px;}
+      .jb-top{flex-wrap:wrap;}
+      .benefits-grid{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">Dream<span>Job</span></a>
+  <div class="breadcrumb">
+    <a href="jobs.html">Jobs</a> ›
+    <a href="jobs.html?cat=tech">Technology</a> ›
+    <span>Senior Frontend Developer</span>
+  </div>
+  <div class="nav-right">
+    <a href="login.html" class="btn">Log In</a>
+    <a href="login.html" class="btn btn-primary">Post a Job</a>
+  </div>
+</nav>
+
+<!-- JOB BANNER -->
+<div class="job-banner">
+  <div class="jb-deco jb-deco-1"></div>
+  <div class="jb-deco jb-deco-2"></div>
+  <div class="jb-inner">
+    <div class="jb-top">
+      <div class="company-logo">🟢</div>
+      <div class="jb-info">
+        <div class="jb-tags">
+          <span class="jb-tag tag-featured">⭐ Featured</span>
+          <span class="jb-tag tag-full">Full-time</span>
+          <span class="jb-tag tag-remote">Remote</span>
+        </div>
+        <h1 class="jb-title">Senior Frontend Developer</h1>
+        <p class="jb-company"><a href="#">Google LLC</a> · Mountain View, CA · Posted 2 days ago</p>
+      </div>
+    </div>
+
+    <div class="jb-meta">
+      <div class="jb-meta-item">📍 <strong>Remote / Mountain View, CA</strong></div>
+      <div class="jb-meta-item">💰 <strong>$140,000 – $180,000</strong> / year</div>
+      <div class="jb-meta-item">🎓 <strong>5+ Years</strong> Experience</div>
+      <div class="jb-meta-item">👥 <strong>5</strong> Vacancies</div>
+      <div class="jb-meta-item">📅 Deadline: <strong>March 31, 2025</strong></div>
+    </div>
+
+    <div class="jb-actions">
+      <button class="apply-big" onclick="document.getElementById('apply-form').scrollIntoView({behavior:'smooth'})">Apply Now →</button>
+      <button class="save-big" id="save-btn" onclick="toggleSave()">🤍</button>
+      <button class="share-big" onclick="copyLink()">🔗</button>
+      <span class="deadline-note">⏰ 14 days left to apply · 312 applicants so far</span>
+    </div>
+  </div>
+</div>
+
+<!-- CONTENT GRID -->
+<div class="content">
+  <!-- LEFT -->
+  <div class="job-content">
+
+    <!-- Job Description -->
+    <div class="jc-section">
+      <h2 class="jcs-title">Job Description</h2>
+      <div class="job-desc">
+        <p>We are looking for a talented and experienced <strong>Senior Frontend Developer</strong> to join Google's Core Web team. You will work closely with product designers, backend engineers, and product managers to build outstanding web experiences that reach billions of users.</p>
+        <p>This is a <strong>remote-friendly</strong> position with the option to work from our Mountain View headquarters. You'll have the opportunity to work on some of the most technically challenging and high-impact projects in the world.</p>
+
+        <h3>What You'll Do</h3>
+        <ul>
+          <li>Design and build high-performance, scalable React applications used by millions of users</li>
+          <li>Collaborate with UI/UX designers to translate designs into pixel-perfect, accessible interfaces</li>
+          <li>Optimize web application performance, ensuring fast load times and smooth interactions</li>
+          <li>Write clean, testable, and well-documented code following engineering best practices</li>
+          <li>Conduct thorough code reviews and mentor junior developers on the team</li>
+          <li>Contribute to architectural decisions and technical roadmaps</li>
+          <li>Work in an agile environment with two-week sprints and regular releases</li>
+        </ul>
+
+        <h3>What We're Looking For</h3>
+        <ul>
+          <li>5+ years of professional frontend development experience</li>
+          <li>Expert-level knowledge of React, TypeScript, and modern JavaScript (ES2020+)</li>
+          <li>Strong understanding of web performance optimization techniques</li>
+          <li>Experience with GraphQL, REST APIs, and state management solutions (Redux, Zustand)</li>
+          <li>Proficiency in HTML5, CSS3, responsive design, and cross-browser compatibility</li>
+          <li>Experience with testing frameworks (Jest, Cypress, React Testing Library)</li>
+          <li>Excellent communication skills and ability to work in a distributed team</li>
+        </ul>
+
+        <h3>Nice to Have</h3>
+        <ul>
+          <li>Experience with Next.js or other React frameworks</li>
+          <li>Knowledge of CI/CD pipelines and DevOps practices</li>
+          <li>Open source contributions or published projects</li>
+          <li>Experience at a large-scale tech company</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Skills Required -->
+    <div class="jc-section">
+      <h2 class="jcs-title">Required Skills</h2>
+      <div class="skills-grid">
+        <span class="skill-tag required">React</span>
+        <span class="skill-tag required">TypeScript</span>
+        <span class="skill-tag required">JavaScript</span>
+        <span class="skill-tag required">Node.js</span>
+        <span class="skill-tag required">GraphQL</span>
+        <span class="skill-tag">Next.js</span>
+        <span class="skill-tag">Redux</span>
+        <span class="skill-tag">CSS3</span>
+        <span class="skill-tag">HTML5</span>
+        <span class="skill-tag">Jest</span>
+        <span class="skill-tag">Cypress</span>
+        <span class="skill-tag">Git</span>
+        <span class="skill-tag">CI/CD</span>
+        <span class="skill-tag">Agile</span>
+      </div>
+    </div>
+
+    <!-- Benefits -->
+    <div class="jc-section">
+      <h2 class="jcs-title">Perks & Benefits</h2>
+      <div class="benefits-grid">
+        <div class="benefit-item">
+          <div class="benefit-icon">💰</div>
+          <div class="benefit-text">
+            <div class="benefit-title">Competitive Salary</div>
+            <div class="benefit-sub">$140k–$180k + annual bonus & equity</div>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">🏥</div>
+          <div class="benefit-text">
+            <div class="benefit-title">Health & Dental</div>
+            <div class="benefit-sub">Full medical, dental & vision coverage</div>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">🏡</div>
+          <div class="benefit-text">
+            <div class="benefit-title">Remote Work</div>
+            <div class="benefit-sub">Work from anywhere, flexible hours</div>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">📚</div>
+          <div class="benefit-text">
+            <div class="benefit-title">Learning Budget</div>
+            <div class="benefit-sub">$5,000 / year for courses & conferences</div>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">🎯</div>
+          <div class="benefit-text">
+            <div class="benefit-title">Stock Options</div>
+            <div class="benefit-sub">Competitive RSU & ESPP program</div>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">🏖️</div>
+          <div class="benefit-text">
+            <div class="benefit-title">Unlimited PTO</div>
+            <div class="benefit-sub">Take the time you need to recharge</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Apply Form -->
+    <div class="apply-section" id="apply-form">
+      <h2 class="as-title">Apply for This Position</h2>
+      <p class="as-sub">Fill in the details below and we'll forward your application to Google's HR team.</p>
+      <div class="as-form">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="as-group">
+            <label>Full Name</label>
+            <input type="text" placeholder="John Doe"/>
+          </div>
+          <div class="as-group">
+            <label>Email Address</label>
+            <input type="email" placeholder="you@email.com"/>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="as-group">
+            <label>Phone Number</label>
+            <input type="tel" placeholder="+1 (555) 000-0000"/>
+          </div>
+          <div class="as-group">
+            <label>LinkedIn Profile</label>
+            <input type="url" placeholder="linkedin.com/in/yourname"/>
+          </div>
+        </div>
+        <div class="as-group">
+          <label>Expected Salary</label>
+          <select>
+            <option>$100k – $120k</option>
+            <option selected>$120k – $140k</option>
+            <option>$140k – $160k</option>
+            <option>$160k – $180k</option>
+            <option>$180k+</option>
+          </select>
+        </div>
+        <div class="as-group">
+          <label>Cover Letter / Message to Employer</label>
+          <textarea placeholder="Tell them why you're the perfect candidate..."></textarea>
+        </div>
+        <div class="as-group">
+          <label>Upload CV / Resume</label>
+          <div class="upload-area" onclick="document.getElementById('cv-upload').click()">
+            <div class="upload-icon">📄</div>
+            <div class="upload-text"><span>Click to upload</span> or drag & drop</div>
+            <div class="upload-hint">PDF or DOC, max 5MB</div>
+          </div>
+          <input type="file" id="cv-upload" style="display:none" accept=".pdf,.doc,.docx" onchange="showFileName(this)"/>
+        </div>
+        <button class="submit-application" onclick="submitApp()">Submit Application →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="job-sidebar">
+
+    <!-- Job Details -->
+    <div class="sidebar-card">
+      <h3 class="sc-title">Job Overview</h3>
+      <div class="job-detail-items">
+        <div class="jdi-row"><span class="jdi-label">Salary</span><span class="jdi-value salary">$140k – $180k</span></div>
+        <div class="jdi-row"><span class="jdi-label">Job Type</span><span class="jdi-value">Full-time</span></div>
+        <div class="jdi-row"><span class="jdi-label">Location</span><span class="jdi-value">Remote / Mountain View</span></div>
+        <div class="jdi-row"><span class="jdi-label">Experience</span><span class="jdi-value">5+ Years</span></div>
+        <div class="jdi-row"><span class="jdi-label">Vacancies</span><span class="jdi-value">5 positions</span></div>
+        <div class="jdi-row"><span class="jdi-label">Education</span><span class="jdi-value">Bachelor's preferred</span></div>
+        <div class="jdi-row"><span class="jdi-label">Posted</span><span class="jdi-value">2 days ago</span></div>
+        <div class="jdi-row"><span class="jdi-label">Deadline</span><span class="jdi-value">March 31, 2025</span></div>
+        <div class="jdi-row"><span class="jdi-label">Applicants</span><span class="jdi-value">312 applied</span></div>
+      </div>
+    </div>
+
+    <!-- Company Card -->
+    <div class="sidebar-card company-card">
+      <div class="cc-logo">🟢</div>
+      <div class="cc-name">Google LLC</div>
+      <div class="cc-industry">Technology · Founded 1998</div>
+      <div class="cc-stats">
+        <div>
+          <div class="cc-stat-num">156k+</div>
+          <div class="cc-stat-label">Employees</div>
+        </div>
+        <div>
+          <div class="cc-stat-num">47</div>
+          <div class="cc-stat-label">Open Roles</div>
+        </div>
+        <div>
+          <div class="cc-stat-num">4.6⭐</div>
+          <div class="cc-stat-label">Rating</div>
+        </div>
+      </div>
+      <p class="cc-desc">Google is a global technology leader focused on improving the ways people connect with information. Building products that improve billions of lives around the world.</p>
+      <button class="view-company">View Company Profile →</button>
+    </div>
+
+    <!-- Similar Jobs -->
+    <div class="sidebar-card">
+      <h3 class="sc-title">Similar Jobs</h3>
+      <div class="similar-jobs">
+        <div class="sj-item" onclick="location.reload()">
+          <div class="sj-logo" style="background:#eff6ff;">🔵</div>
+          <div class="sj-info">
+            <div class="sj-title">Frontend Engineer</div>
+            <div class="sj-company">Meta · Remote</div>
+            <div class="sj-salary">$130k – $165k</div>
+          </div>
+        </div>
+        <div class="sj-item" onclick="location.reload()">
+          <div class="sj-logo" style="background:#fdf2f8;">🟣</div>
+          <div class="sj-info">
+            <div class="sj-title">React Developer</div>
+            <div class="sj-company">Figma · New York</div>
+            <div class="sj-salary">$110k – $140k</div>
+          </div>
+        </div>
+        <div class="sj-item" onclick="location.reload()">
+          <div class="sj-logo" style="background:#f0fdf4;">🟢</div>
+          <div class="sj-info">
+            <div class="sj-title">UI Engineer (Senior)</div>
+            <div class="sj-company">Stripe · San Francisco</div>
+            <div class="sj-salary">$145k – $175k</div>
+          </div>
+        </div>
+        <div class="sj-item" onclick="location.reload()">
+          <div class="sj-logo" style="background:#fff7ed;">🟠</div>
+          <div class="sj-info">
+            <div class="sj-title">Staff Engineer</div>
+            <div class="sj-company">Cloudflare · Remote</div>
+            <div class="sj-salary">$160k – $200k</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Share -->
+    <div class="sidebar-card share-card">
+      <h3 class="sc-title">Share This Job</h3>
+      <p style="font-size:.83rem;color:var(--muted);">Know someone perfect for this role?</p>
+      <div class="share-btns">
+        <button class="share-btn">LinkedIn</button>
+        <button class="share-btn">Twitter</button>
+        <button class="share-btn" onclick="copyLink()">🔗 Copy</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function toggleSave() {
+    const btn = document.getElementById('save-btn');
+    const saved = btn.textContent === '❤️';
+    btn.textContent = saved ? '🤍' : '❤️';
+  }
+  function copyLink() {
+    navigator.clipboard.writeText(window.location.href);
+    alert('Link copied to clipboard!');
+  }
+  function showFileName(input) {
+    if(input.files[0]) {
+      const area = input.previousElementSibling;
+      area.innerHTML = `<div class="upload-icon">✅</div><div class="upload-text">${input.files[0].name}</div>`;
+    }
+  }
+  function submitApp() {
+    alert('Application submitted!\nIn production, connect to: POST /api/apply.php');
+  }
+</script>
+</body>
+</html>

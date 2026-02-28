@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DreamJob – Browse Jobs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    :root{--bg:#f5f2eb;--ink:#1a1a2e;--accent:#ff5c35;--accent2:#4f46e5;--muted:#8b8680;--card:#fff;--border:#e2ddd6;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);}
+
+    /* NAV */
+    nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 48px;background:rgba(245,242,235,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+    .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:var(--ink);text-decoration:none;}
+    .nav-logo span{color:var(--accent);}
+    .nav-links{display:flex;gap:28px;align-items:center;}
+    .nav-links a{text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:500;opacity:.7;transition:opacity .2s;}
+    .nav-links a:hover,.nav-links a.active{opacity:1;}
+    .nav-links a.active{color:var(--accent);}
+    .nav-right{display:flex;gap:10px;align-items:center;}
+    .btn{padding:9px 20px;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .2s;text-decoration:none;border:1.5px solid var(--border);background:transparent;color:var(--ink);}
+    .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .btn-primary:hover{background:#e04726;}
+    .btn:hover{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+    /* SEARCH HEADER */
+    .search-header{background:var(--ink);padding:48px 48px 0;color:#fff;}
+    .sh-title{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;letter-spacing:-1px;margin-bottom:6px;}
+    .sh-sub{font-size:.92rem;color:rgba(255,255,255,.5);margin-bottom:32px;}
+
+    .search-bar{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:18px;padding:8px;display:flex;gap:0;align-items:center;max-width:860px;}
+    .sb-field{flex:1;display:flex;align-items:center;gap:10px;padding:8px 18px;}
+    .sb-field input{flex:1;background:transparent;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:.95rem;color:#fff;}
+    .sb-field input::placeholder{color:rgba(255,255,255,.35);}
+    .sb-divider{width:1px;height:32px;background:rgba(255,255,255,.12);}
+    .sb-btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:14px 32px;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap;}
+    .sb-btn:hover{background:#e04726;}
+
+    .search-tabs{display:flex;gap:4px;margin-top:28px;}
+    .stab{padding:10px 20px;border-radius:12px 12px 0 0;font-size:.85rem;font-weight:500;cursor:pointer;color:rgba(255,255,255,.5);background:transparent;border:none;font-family:'DM Sans',sans-serif;transition:all .2s;}
+    .stab.active{background:var(--bg);color:var(--ink);}
+    .stab:hover:not(.active){color:#fff;}
+
+    /* MAIN CONTENT */
+    .main{display:flex;gap:0;min-height:80vh;}
+
+    /* SIDEBAR FILTERS */
+    .sidebar{width:280px;flex-shrink:0;background:#fff;border-right:1px solid var(--border);padding:28px 24px;overflow-y:auto;position:sticky;top:69px;max-height:calc(100vh - 69px);}
+
+    .filter-section{margin-bottom:28px;}
+    .filter-title{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;}
+    .filter-clear{font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:400;color:var(--accent);text-transform:none;letter-spacing:0;cursor:pointer;}
+
+    .filter-search{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:9px 12px;margin-bottom:12px;}
+    .filter-search input{flex:1;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;color:var(--ink);}
+    .filter-search input::placeholder{color:var(--muted);}
+
+    .checkbox-item{display:flex;align-items:center;justify-content:space-between;padding:7px 0;cursor:pointer;}
+    .cb-left{display:flex;align-items:center;gap:10px;}
+    .cb-left input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;}
+    .cb-label{font-size:.88rem;color:var(--ink);}
+    .cb-count{font-size:.78rem;color:var(--muted);}
+
+    .range-inputs{display:flex;gap:10px;align-items:center;margin-top:8px;}
+    .range-input{flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;}
+    .range-input:focus{border-color:var(--accent);}
+    .range-sep{color:var(--muted);font-size:.8rem;}
+
+    .apply-filters{width:100%;padding:12px;border-radius:10px;background:var(--accent);color:#fff;border:none;font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;margin-top:8px;transition:all .2s;}
+    .apply-filters:hover{background:#e04726;}
+
+    /* JOB RESULTS */
+    .results-area{flex:1;padding:24px 32px;}
+
+    .results-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+    .results-count{font-size:.92rem;color:var(--muted);}
+    .results-count strong{color:var(--ink);}
+    .sort-wrap{display:flex;align-items:center;gap:10px;}
+    .sort-wrap label{font-size:.85rem;color:var(--muted);}
+    .sort-select{padding:8px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;background:#fff;color:var(--ink);cursor:pointer;}
+
+    /* Active Filters */
+    .active-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+    .af-tag{display:flex;align-items:center;gap:6px;padding:5px 12px;background:#fff;border:1.5px solid var(--border);border-radius:100px;font-size:.78rem;color:var(--ink);}
+    .af-tag button{background:none;border:none;cursor:pointer;color:var(--muted);font-size:.85rem;line-height:1;padding:0;}
+    .af-tag button:hover{color:var(--accent);}
+
+    /* Job Cards List */
+    .jobs-list{display:flex;flex-direction:column;gap:14px;}
+
+    .job-item{background:#fff;border:1.5px solid var(--border);border-radius:18px;padding:24px 26px;display:flex;gap:20px;align-items:flex-start;cursor:pointer;transition:all .25s;position:relative;}
+    .job-item:hover{border-color:var(--accent);box-shadow:0 8px 32px rgba(255,92,53,.1);transform:translateY(-2px);}
+    .job-item.featured{border-color:#e9e0ff;background:#fdfcff;}
+
+    .featured-badge{position:absolute;top:16px;right:16px;background:#f5f3ff;color:var(--accent2);font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:100px;letter-spacing:.5px;}
+
+    .job-logo{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;}
+    .job-info{flex:1;min-width:0;}
+    .ji-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    .ji-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;}
+    .ji-badge{font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:100px;}
+    .full-time{background:#eff6ff;color:#2563eb;}
+    .remote{background:#f0fdf4;color:#16a34a;}
+    .part-time{background:#fffbeb;color:#d97706;}
+    .contract{background:#fdf2f8;color:#9333ea;}
+
+    .ji-company{font-size:.88rem;color:var(--muted);margin-top:3px;}
+    .ji-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;}
+    .ji-meta-item{display:flex;align-items:center;gap:5px;font-size:.82rem;color:var(--muted);}
+    .ji-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+    .ji-tag{font-size:.74rem;padding:3px 10px;background:var(--bg);border-radius:100px;color:var(--muted);}
+
+    .job-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex-shrink:0;}
+    .job-salary{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--ink);text-align:right;}
+    .job-salary span{font-size:.75rem;font-weight:400;color:var(--muted);}
+    .save-btn{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s;}
+    .save-btn:hover,.save-btn.saved{border-color:var(--accent);background:#fff8f6;}
+    .job-posted{font-size:.75rem;color:var(--muted);text-align:right;}
+
+    /* Pagination */
+    .pagination{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:36px;padding-bottom:36px;}
+    .page-btn{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--border);background:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.88rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+    .page-btn:hover,.page-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .page-btn.active{font-weight:600;}
+    .page-dots{color:var(--muted);font-size:.9rem;}
+
+    @media(max-width:900px){
+      .sidebar{display:none;}
+      nav{padding:14px 16px;}
+      .search-header{padding:32px 16px 0;}
+      .results-area{padding:16px;}
+      .job-item{flex-wrap:wrap;}
+      .job-right{flex-direction:row;width:100%;justify-content:space-between;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">Dream<span>Job</span></a>
+  <div class="nav-links">
+    <a href="jobs.html" class="active">Find Jobs</a>
+    <a href="#">Companies</a>
+    <a href="#">Salary Guide</a>
+  </div>
+  <div class="nav-right">
+    <a href="login.html" class="btn">Log In</a>
+    <a href="login.html" class="btn btn-primary">Post a Job</a>
+  </div>
+</nav>
+
+<!-- SEARCH HEADER -->
+<div class="search-header">
+  <h1 class="sh-title">Browse 84,000+ Jobs</h1>
+  <p class="sh-sub">Find the role that's perfect for you — filter by skills, location, salary & more.</p>
+
+  <div class="search-bar">
+    <div class="sb-field">
+      <svg width="18" height="18" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" placeholder="Job title, skill or company..." id="keyword-input"/>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-field">
+      <svg width="16" height="16" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <input type="text" placeholder="City, country or Remote..."/>
+    </div>
+    <button class="sb-btn" onclick="doSearch()">Search Jobs</button>
+  </div>
+
+  <div class="search-tabs">
+    <button class="stab active">All Jobs</button>
+    <button class="stab">Remote</button>
+    <button class="stab">Full-time</button>
+    <button class="stab">Part-time</button>
+    <button class="stab">Contract</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="filter-section">
+      <div class="filter-title">Category <span class="filter-clear">Clear</span></div>
+      <div class="filter-search">
+        <svg width="14" height="14" fill="none" stroke="#aaa" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" placeholder="Search categories..."/>
+      </div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox" checked/><span class="cb-label">Technology</span></div><span class="cb-count">14,320</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Marketing</span></div><span class="cb-count">7,240</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Design & UX</span></div><span class="cb-count">5,810</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Finance</span></div><span class="cb-count">6,180</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Healthcare</span></div><span class="cb-count">9,530</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Education</span></div><span class="cb-count">3,720</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Sales</span></div><span class="cb-count">8,410</span></div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">Job Type <span class="filter-clear">Clear</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox" checked/><span class="cb-label">Full-time</span></div><span class="cb-count">42,100</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Part-time</span></div><span class="cb-count">12,400</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Contract</span></div><span class="cb-count">8,900</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Internship</span></div><span class="cb-count">4,200</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Freelance</span></div><span class="cb-count">6,800</span></div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">Work Mode <span class="filter-clear">Clear</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox" checked/><span class="cb-label">Remote</span></div><span class="cb-count">28,500</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">On-site</span></div><span class="cb-count">38,200</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Hybrid</span></div><span class="cb-count">17,300</span></div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">Salary Range</div>
+      <div class="range-inputs">
+        <input class="range-input" type="number" placeholder="Min $"/>
+        <span class="range-sep">to</span>
+        <input class="range-input" type="number" placeholder="Max $"/>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">Experience Level</div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Entry Level</span></div><span class="cb-count">9,200</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox" checked/><span class="cb-label">Mid Level</span></div><span class="cb-count">22,400</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Senior Level</span></div><span class="cb-count">18,600</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Director+</span></div><span class="cb-count">4,100</span></div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">Date Posted</div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Last 24 hours</span></div><span class="cb-count">1,240</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox" checked/><span class="cb-label">Last 3 days</span></div><span class="cb-count">3,600</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Last week</span></div><span class="cb-count">8,900</span></div>
+      <div class="checkbox-item"><div class="cb-left"><input type="checkbox"/><span class="cb-label">Last month</span></div><span class="cb-count">24,700</span></div>
+    </div>
+
+    <button class="apply-filters">Apply Filters</button>
+  </aside>
+
+  <!-- RESULTS -->
+  <div class="results-area">
+    <div class="results-top">
+      <div class="results-count"><strong>14,320</strong> jobs found in Technology</div>
+      <div class="sort-wrap">
+        <label>Sort by:</label>
+        <select class="sort-select">
+          <option>Most Relevant</option>
+          <option>Newest First</option>
+          <option>Highest Salary</option>
+          <option>Most Popular</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Active filters -->
+    <div class="active-filters">
+      <div class="af-tag">Technology <button onclick="this.parentElement.remove()">×</button></div>
+      <div class="af-tag">Full-time <button onclick="this.parentElement.remove()">×</button></div>
+      <div class="af-tag">Remote <button onclick="this.parentElement.remove()">×</button></div>
+      <div class="af-tag">Mid Level <button onclick="this.parentElement.remove()">×</button></div>
+      <div class="af-tag">Last 3 days <button onclick="this.parentElement.remove()">×</button></div>
+    </div>
+
+    <div class="jobs-list">
+      <!-- Job 1 - Featured -->
+      <div class="job-item featured" onclick="window.location='job-detail.html'">
+        <div class="featured-badge">⭐ FEATURED</div>
+        <div class="job-logo" style="background:#f0fdf4;">🟢</div>
+        <div class="job-info">
+          <div class="ji-top">
+            <span class="ji-title">Senior Frontend Developer</span>
+            <span class="ji-badge full-time">Full-time</span>
+            <span class="ji-badge remote">Remote</span>
+          </div>
+          <div class="ji-company">Google · Mountain View, CA (Remote available)</div>
+          <div class="ji-meta">
+            <span class="ji-meta-item">📍 Remote</span>
+            <span class="ji-meta-item">🎓 5+ Years</span>
+            <span class="ji-meta-item">👥 5 Vacancies</span>
+          </div>
+          <div class="ji-tags">
+            <span class="ji-tag">React</span><span class="ji-tag">TypeScript</span><span class="ji-tag">Node.js</span><span class="ji-tag">GraphQL</span>
+          </div>
+        </div>
+        <div class="job-right">
+          <div class="job-salary">$140k–$180k<br><span>per year</span></div>
+          <button class="save-btn" onclick="event.stopPropagation();toggleSave(this)">🤍</button>
+          <div class="job-posted">2 days ago</div>
+        </div>
+      </div>
+
+      <!-- Job 2 -->
+      <div class="job-item" onclick="window.location='job-detail.html'">
+        <div class="job-logo" style="background:#fff7ed;">🎵</div>
+        <div class="job-info">
+          <div class="ji-top"><span class="ji-title">Data Scientist</span><span class="ji-badge remote">Remote</span></div>
+          <div class="ji-company">Spotify · Stockholm, Sweden</div>
+          <div class="ji-meta">
+            <span class="ji-meta-item">📍 Remote</span>
+            <span class="ji-meta-item">🎓 3+ Years</span>
+            <span class="ji-meta-item">👥 2 Vacancies</span>
+          </div>
+          <div class="ji-tags">
+            <span class="ji-tag">Python</span><span class="ji-tag">Machine Learning</span><span class="ji-tag">SQL</span><span class="ji-tag">TensorFlow</span>
+          </div>
+        </div>
+        <div class="job-right">
+          <div class="job-salary">$120k–$155k<br><span>per year</span></div>
+          <button class="save-btn" onclick="event.stopPropagation();toggleSave(this)">🤍</button>
+          <div class="job-posted">1 day ago</div>
+        </div>
+      </div>
+
+      <!-- Job 3 -->
+      <div class="job-item" onclick="window.location='job-detail.html'">
+        <div class="job-logo" style="background:#eff6ff;">🛒</div>
+        <div class="job-info">
+          <div class="ji-top"><span class="ji-title">Product Manager</span><span class="ji-badge full-time">Full-time</span></div>
+          <div class="ji-company">Shopify · Toronto, Canada</div>
+          <div class="ji-meta">
+            <span class="ji-meta-item">📍 Hybrid</span>
+            <span class="ji-meta-item">🎓 4+ Years</span>
+            <span class="ji-meta-item">👥 3 Vacancies</span>
+          </div>
+          <div class="ji-tags">
+            <span class="ji-tag">Agile</span><span class="ji-tag">Roadmapping</span><span class="ji-tag">B2B SaaS</span>
+          </div>
+        </div>
+        <div class="job-right">
+          <div class="job-salary">$115k–$145k<br><span>per year</span></div>
+          <button class="save-btn" onclick="event.stopPropagation();toggleSave(this)">🤍</button>
+          <div class="job-posted">3 days ago</div>
+        </div>
+      </div>
+
+      <!-- Job 4 -->
+      <div class="job-item" onclick="window.location='job-detail.html'">
+        <div class="job-logo" style="background:#fdf2f8;">✈️</div>
+        <div class="job-info">
+          <div class="ji-top"><span class="ji-title">UX Research Lead</span><span class="ji-badge part-time">Part-time</span></div>
+          <div class="ji-company">Airbnb · San Francisco, CA</div>
+          <div class="ji-meta">
+            <span class="ji-meta-item">📍 On-site</span>
+            <span class="ji-meta-item">🎓 6+ Years</span>
+            <span class="ji-meta-item">👥 1 Vacancy</span>
+          </div>
+          <div class="ji-tags">
+            <span class="ji-tag">Figma</span><span class="ji-tag">User Testing</span><span class="ji-tag">Research</span>
+          </div>
+        </div>
+        <div class="job-right">
+          <div class="job-salary">$95k–$120k<br><span>per year</span></div>
+          <button class="save-btn" onclick="event.stopPropagation();toggleSave(this)">🤍</button>
+          <div class="job-posted">Today</div>
+        </div>
+      </div>
+
+      <!-- Job 5 -->
+      <div class="job-item featured" onclick="window.location='job-detail.html'">
+        <div class="featured-badge">⭐ FEATURED</div>
+        <div class="job-logo" style="background:#f5f3ff;">💬</div>
+        <div class="job-info">
+          <div class="ji-top"><span class="ji-title">DevOps Engineer</span><span class="ji-badge full-time">Full-time</span><span class="ji-badge remote">Remote</span></div>
+          <div class="ji-company">Slack · San Francisco, CA</div>
+          <div class="ji-meta">
+            <span class="ji-meta-item">📍 Remote</span>
+            <span class="ji-meta-item">🎓 4+ Years</span>
+            <span class="ji-meta-item">👥 4 Vacancies</span>
+          </div>
+          <div class="ji-tags">
+            <span class="ji-tag">AWS</span><span class="ji-tag">Docker</span><span class="ji-tag">Kubernetes</span><span class="ji-tag">CI/CD</span>
+          </div>
+        </div>
+        <div class="job-right">
+          <div class="job-salary">$130k–$160k<br><span>per year</span></div>
+          <button class="save-btn" onclick="event.stopPropagation();toggleSave(this)">🤍</button>
+          <div class="job-posted">Just now</div>
+        </div>
+      </div>
+
+      <!-- Job 6 -->
+      <div class="job-item" onclick="window.location='job-detail.html'">
+        <div class="job-logo" style="background:#fff7ed;">🎨</div>
+        <div class="job-info">
+          <div class="ji-top"><span class="ji-title">Brand Designer</span><span class="ji-badge full-time">Full-time</span></div>
+          <div class="ji-company">Figma · New York, NY</div>
+          <div class="ji-meta">
+            <span class="ji-meta-item">📍 Hybrid</span>
+            <span class="ji-meta-item">🎓 3+ Years</span>
+            <span class="ji-meta-item">👥 2 Vacancies</span>
+          </div>
+          <div class="ji-tags">
+            <span class="ji-tag">Branding</span><span class="ji-tag">Motion Design</span><span class="ji-tag">Figma</span>
+          </div>
+        </div>
+        <div class="job-right">
+          <div class="job-salary">$90k–$115k<br><span>per year</span></div>
+          <button class="save-btn" onclick="event.stopPropagation();toggleSave(this)">🤍</button>
+          <div class="job-posted">2 days ago</div>
+        </div>
+      </div>
+
+      <!-- Job 7 -->
+      <div class="job-item" onclick="window.location='job-detail.html'">
+        <div class="job-logo" style="background:#fef2f2;">🔴</div>
+        <div class="job-info">
+          <div class="ji-top"><span class="ji-title">Backend Engineer (PHP)</span><span class="ji-badge full-time">Full-time</span></div>
+          <div class="ji-company">Netflix · Los Gatos, CA</div>
+          <div class="ji-meta">
+            <span class="ji-meta-item">📍 Hybrid</span>
+            <span class="ji-meta-item">🎓 3+ Years</span>
+            <span class="ji-meta-item">👥 6 Vacancies</span>
+          </div>
+          <div class="ji-tags">
+            <span class="ji-tag">PHP</span><span class="ji-tag">Laravel</span><span class="ji-tag">MySQL</span><span class="ji-tag">Redis</span>
+          </div>
+        </div>
+        <div class="job-right">
+          <div class="job-salary">$125k–$155k<br><span>per year</span></div>
+          <button class="save-btn" onclick="event.stopPropagation();toggleSave(this)">🤍</button>
+          <div class="job-posted">5 days ago</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <button class="page-btn">‹</button>
+      <button class="page-btn active">1</button>
+      <button class="page-btn" onclick="setPage(this)">2</button>
+      <button class="page-btn" onclick="setPage(this)">3</button>
+      <button class="page-btn" onclick="setPage(this)">4</button>
+      <span class="page-dots">...</span>
+      <button class="page-btn" onclick="setPage(this)">24</button>
+      <button class="page-btn">›</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleSave(btn) {
+    btn.classList.toggle('saved');
+    btn.textContent = btn.classList.contains('saved') ? '❤️' : '🤍';
+  }
+  function setPage(btn) {
+    document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function doSearch() {
+    const kw = document.getElementById('keyword-input').value;
+    if(kw) alert('Searching for: ' + kw + '\n\nConnect to: GET /api/jobs.php?q=' + encodeURIComponent(kw));
+  }
+  document.querySelectorAll('.stab').forEach(t => {
+    t.addEventListener('click', function() {
+      document.querySelectorAll('.stab').forEach(x => x.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

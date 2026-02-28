@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DreamJob – Login & Register</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --bg:#f5f2eb; --ink:#1a1a2e; --accent:#ff5c35; --accent2:#4f46e5;
+      --muted:#8b8680; --card:#ffffff; --border:#e2ddd6;
+    }
+    body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; display:flex; }
+
+    /* LEFT PANEL */
+    .left-panel {
+      width:52%; background:var(--ink); position:relative;
+      display:flex; flex-direction:column; justify-content:space-between;
+      padding:48px 64px; overflow:hidden;
+    }
+    .lp-deco {
+      position:absolute; border-radius:50%; pointer-events:none;
+    }
+    .lp-deco-1 { width:500px; height:500px; background:radial-gradient(circle,rgba(255,92,53,.2) 0%,transparent 70%); top:-150px; right:-150px; }
+    .lp-deco-2 { width:400px; height:400px; background:radial-gradient(circle,rgba(79,70,229,.25) 0%,transparent 70%); bottom:-100px; left:-100px; }
+
+    .lp-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:1.6rem; color:#fff; text-decoration:none; }
+    .lp-logo span { color:var(--accent); }
+
+    .lp-content { position:relative; z-index:2; }
+    .lp-tag {
+      display:inline-flex; align-items:center; gap:8px;
+      background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12);
+      border-radius:100px; padding:6px 16px;
+      font-size:.8rem; color:rgba(255,255,255,.7); margin-bottom:28px;
+    }
+    .lp-tag .dot { width:7px; height:7px; border-radius:50%; background:var(--accent); animation:pulse 2s infinite; }
+    .lp-title { font-family:'Syne',sans-serif; font-size:2.8rem; font-weight:800; line-height:1.1; letter-spacing:-1.5px; color:#fff; }
+    .lp-title span { color:var(--accent); }
+    .lp-sub { font-size:.95rem; color:rgba(255,255,255,.5); line-height:1.7; margin-top:16px; max-width:380px; }
+
+    .lp-stats { display:flex; gap:40px; margin-top:48px; }
+    .ls-num { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:#fff; }
+    .ls-num span { color:var(--accent); }
+    .ls-label { font-size:.8rem; color:rgba(255,255,255,.45); margin-top:2px; }
+
+    .lp-cards { display:flex; flex-direction:column; gap:12px; margin-top:40px; }
+    .mini-card {
+      background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
+      border-radius:14px; padding:16px 18px;
+      display:flex; align-items:center; gap:14px;
+    }
+    .mc-icon { font-size:1.4rem; }
+    .mc-title { font-size:.88rem; font-weight:600; color:#fff; }
+    .mc-sub { font-size:.78rem; color:rgba(255,255,255,.45); }
+
+    .lp-footer { font-size:.8rem; color:rgba(255,255,255,.3); position:relative; z-index:2; }
+
+    /* RIGHT PANEL */
+    .right-panel {
+      flex:1; display:flex; align-items:center; justify-content:center;
+      padding:48px 64px; overflow-y:auto;
+    }
+
+    .auth-box { width:100%; max-width:440px; }
+
+    /* Tabs */
+    .auth-tabs {
+      display:flex; background:#fff; border-radius:14px;
+      padding:5px; gap:4px; border:1.5px solid var(--border); margin-bottom:36px;
+    }
+    .auth-tab {
+      flex:1; padding:11px; border-radius:10px; border:none;
+      font-family:'DM Sans',sans-serif; font-size:.9rem; font-weight:500;
+      cursor:pointer; transition:all .2s; background:transparent; color:var(--muted);
+    }
+    .auth-tab.active { background:var(--ink); color:#fff; }
+
+    /* Type selector */
+    .type-selector { display:flex; gap:12px; margin-bottom:28px; }
+    .type-btn {
+      flex:1; padding:16px 12px; border-radius:14px;
+      border:1.5px solid var(--border); background:#fff;
+      cursor:pointer; text-align:center; transition:all .2s;
+    }
+    .type-btn.active { border-color:var(--accent); background:#fff8f6; }
+    .type-btn .tb-icon { font-size:1.6rem; margin-bottom:8px; }
+    .type-btn .tb-label { font-size:.82rem; font-weight:600; color:var(--ink); }
+    .type-btn .tb-sub { font-size:.73rem; color:var(--muted); margin-top:2px; }
+
+    /* Form */
+    .form-title { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800; letter-spacing:-.5px; margin-bottom:6px; }
+    .form-sub { font-size:.88rem; color:var(--muted); margin-bottom:28px; }
+
+    .form-row { display:flex; gap:14px; }
+    .form-group { display:flex; flex-direction:column; gap:7px; margin-bottom:18px; flex:1; }
+    .form-group label { font-size:.82rem; font-weight:600; color:var(--ink); }
+    .form-group input, .form-group select {
+      padding:13px 16px; border-radius:12px;
+      border:1.5px solid var(--border); background:#fff;
+      font-family:'DM Sans',sans-serif; font-size:.92rem; color:var(--ink);
+      outline:none; transition:border-color .2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color:var(--accent); }
+    .form-group .input-wrap { position:relative; }
+    .form-group .input-wrap input { width:100%; padding-right:44px; }
+    .input-eye {
+      position:absolute; right:14px; top:50%; transform:translateY(-50%);
+      cursor:pointer; color:var(--muted); font-size:1rem; user-select:none;
+    }
+
+    .form-options { display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; }
+    .checkbox-wrap { display:flex; align-items:center; gap:8px; font-size:.84rem; cursor:pointer; }
+    .checkbox-wrap input[type=checkbox] { width:16px; height:16px; accent-color:var(--accent); cursor:pointer; }
+    .forgot-link { font-size:.84rem; color:var(--accent); text-decoration:none; font-weight:500; }
+    .forgot-link:hover { text-decoration:underline; }
+
+    .btn-submit {
+      width:100%; padding:15px; border-radius:12px; border:none;
+      background:var(--accent); color:#fff;
+      font-family:'Syne',sans-serif; font-size:1rem; font-weight:700;
+      cursor:pointer; transition:all .2s; letter-spacing:.2px;
+    }
+    .btn-submit:hover { background:#e04726; transform:translateY(-1px); box-shadow:0 8px 24px rgba(255,92,53,.3); }
+
+    .divider { display:flex; align-items:center; gap:14px; margin:22px 0; }
+    .divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--border); }
+    .divider span { font-size:.8rem; color:var(--muted); white-space:nowrap; }
+
+    .social-logins { display:flex; gap:12px; }
+    .social-login-btn {
+      flex:1; padding:12px; border-radius:12px; border:1.5px solid var(--border);
+      background:#fff; cursor:pointer; font-family:'DM Sans',sans-serif;
+      font-size:.88rem; font-weight:500; color:var(--ink);
+      display:flex; align-items:center; justify-content:center; gap:8px;
+      transition:all .2s;
+    }
+    .social-login-btn:hover { border-color:var(--accent); background:#fff8f6; }
+
+    .auth-switch { text-align:center; margin-top:24px; font-size:.88rem; color:var(--muted); }
+    .auth-switch a { color:var(--accent); text-decoration:none; font-weight:600; }
+
+    .terms-text { font-size:.78rem; color:var(--muted); text-align:center; margin-top:14px; line-height:1.5; }
+    .terms-text a { color:var(--accent2); text-decoration:none; }
+
+    /* Panel visibility */
+    .panel { display:none; }
+    .panel.active { display:block; }
+
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.4);opacity:.6} }
+
+    @media(max-width:900px) {
+      body { flex-direction:column; }
+      .left-panel { width:100%; padding:32px 24px 40px; min-height:auto; }
+      .lp-cards { display:none; }
+      .lp-stats { gap:24px; }
+      .right-panel { padding:32px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+  <div class="lp-deco lp-deco-1"></div>
+  <div class="lp-deco lp-deco-2"></div>
+
+  <a href="index.html" class="lp-logo">Dream<span>Job</span></a>
+
+  <div class="lp-content">
+    <div class="lp-tag"><span class="dot"></span> 2.4M+ professionals trust us</div>
+    <h2 class="lp-title">Your Next<br><span>Big Opportunity</span><br>Awaits.</h2>
+    <p class="lp-sub">Join millions of professionals who found their dream job on DreamJob. Register free and get started today.</p>
+
+    <div class="lp-stats">
+      <div class="ls-item">
+        <div class="ls-num">84k<span>+</span></div>
+        <div class="ls-label">Live Jobs</div>
+      </div>
+      <div class="ls-item">
+        <div class="ls-num">32k<span>+</span></div>
+        <div class="ls-label">Companies</div>
+      </div>
+      <div class="ls-item">
+        <div class="ls-num">98%<span></span></div>
+        <div class="ls-label">Satisfaction</div>
+      </div>
+    </div>
+
+    <div class="lp-cards">
+      <div class="mini-card">
+        <div class="mc-icon">🔔</div>
+        <div class="mc-text">
+          <div class="mc-title">Instant Job Alerts</div>
+          <div class="mc-sub">Get notified the moment your ideal job is posted</div>
+        </div>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">📄</div>
+        <div class="mc-text">
+          <div class="mc-title">One-Click Applications</div>
+          <div class="mc-sub">Apply to hundreds of jobs with your saved profile</div>
+        </div>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">📊</div>
+        <div class="mc-text">
+          <div class="mc-title">Track Every Application</div>
+          <div class="mc-sub">Know exactly where you stand at every step</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-footer">© 2025 DreamJob · Privacy · Terms</div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+  <div class="auth-box">
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" onclick="switchTab('login')">Log In</button>
+      <button type="button" class="auth-tab" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- ================= LOGIN FORM ================= -->
+    <div class="panel active" id="panel-login">
+
+      <form action="api/login.php" method="POST">
+
+        <h2 class="form-title">Welcome back!</h2>
+        <p class="form-sub">Log in to access your dashboard and applications.</p>
+
+        <!-- Hidden user type -->
+        <input type="hidden" name="user_type" id="login-user-type" value="seeker">
+
+        <!-- Type selector -->
+        <div class="type-selector">
+          <div class="type-btn active" onclick="selectLoginType(this,'seeker')">
+            <div class="tb-icon">👤</div>
+            <div class="tb-label">Job Seeker</div>
+            <div class="tb-sub">Find opportunities</div>
+          </div>
+          <div class="type-btn" onclick="selectLoginType(this,'employer')">
+            <div class="tb-icon">🏢</div>
+            <div class="tb-label">Employer</div>
+            <div class="tb-sub">Hire talent</div>
+          </div>
+          <div class="type-btn" onclick="selectLoginType(this,'admin')">
+            <div class="tb-icon">⚙️</div>
+            <div class="tb-label">Admin</div>
+            <div class="tb-sub">Manage portal</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" required placeholder="you@example.com"/>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <input type="password" name="password" id="login-pass" required placeholder="••••••••"/>
+            <span class="input-eye" onclick="togglePass('login-pass',this)">👁</span>
+          </div>
+        </div>
+
+        <div class="form-options">
+          <label class="checkbox-wrap">
+            <input type="checkbox" name="remember"/> Remember me
+          </label>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn-submit">Log In →</button>
+
+      </form>
+    </div>
+
+    <!-- ================= REGISTER FORM ================= -->
+    <div class="panel" id="panel-register">
+
+      <form action="api/register.php" method="POST">
+
+        <h2 class="form-title">Create Account</h2>
+        <p class="form-sub">Join DreamJob and start your journey today.</p>
+
+        <!-- Hidden user type -->
+        <input type="hidden" name="user_type" id="register-user-type" value="seeker">
+
+        <!-- Type selector -->
+        <div class="type-selector">
+          <div class="type-btn active" id="reg-type-seeker" onclick="selectRegType('seeker')">
+            <div class="tb-icon">👤</div>
+            <div class="tb-label">Job Seeker</div>
+            <div class="tb-sub">I'm looking for work</div>
+          </div>
+          <div class="type-btn" id="reg-type-employer" onclick="selectRegType('employer')">
+            <div class="tb-icon">🏢</div>
+            <div class="tb-label">Employer</div>
+            <div class="tb-sub">I'm hiring talent</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" name="first_name" required placeholder="John"/>
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" name="last_name" required placeholder="Doe"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" required placeholder="you@example.com"/>
+        </div>
+
+        <!-- Employer extra fields -->
+        <div id="employer-fields" style="display:none;">
+          <div class="form-group">
+            <label>Company Name</label>
+            <input type="text" name="company_name" placeholder="Acme Corp"/>
+          </div>
+          <div class="form-group">
+            <label>Industry</label>
+            <select name="industry">
+              <option value="">Select industry...</option>
+              <option>Technology</option>
+              <option>Finance</option>
+              <option>Healthcare</option>
+              <option>Education</option>
+              <option>Marketing</option>
+              <option>Design</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Seeker extra fields -->
+        <div id="seeker-fields">
+          <div class="form-group">
+            <label>Job Title / Role</label>
+            <input type="text" name="job_title" placeholder="e.g. Software Developer"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <input type="password" name="password" id="reg-pass" required placeholder="Min. 8 characters"/>
+            <span class="input-eye" onclick="togglePass('reg-pass',this)">👁</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <div class="input-wrap">
+            <input type="password" name="confirm_password" id="reg-pass2" required placeholder="Repeat password"/>
+            <span class="input-eye" onclick="togglePass('reg-pass2',this)">👁</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Create Account →</button>
+
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function switchTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+    document.getElementById('panel-login').classList.toggle('active', tab==='login');
+    document.getElementById('panel-register').classList.toggle('active', tab==='register');
+  }
+
+  function selectType(el) {
+    el.closest('.type-selector').querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  let regType = 'seeker';
+  function selectRegType(type) {
+    regType = type;
+    document.getElementById('reg-type-seeker').classList.toggle('active', type==='seeker');
+    document.getElementById('reg-type-employer').classList.toggle('active', type==='employer');
+    document.getElementById('employer-fields').style.display = type==='employer' ? 'block' : 'none';
+    document.getElementById('seeker-fields').style.display = type==='seeker' ? 'block' : 'none';
+  }
+
+  function togglePass(id, el) {
+    const inp = document.getElementById(id);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    el.textContent = inp.type === 'password' ? '👁' : '🙈';
+  }
+
+  function handleLogin() {
+    // Connect to PHP login endpoint
+    alert('Logging in... Connect to: POST /api/login.php');
+  }
+  function handleRegister() {
+    // Connect to PHP register endpoint
+    alert('Registering... Connect to: POST /api/register.php');
+  }
+  function selectLoginType(el, type) {
+    document.querySelectorAll("#panel-login .type-btn")
+        .forEach(btn => btn.classList.remove("active"));
+
+    el.classList.add("active");
+    document.getElementById("login-user-type").value = type;
+}
+
+function selectRegType(type) {
+    document.getElementById("register-user-type").value = type;
+
+    document.getElementById("reg-type-seeker").classList.remove("active");
+    document.getElementById("reg-type-employer").classList.remove("active");
+
+    if(type === "seeker"){
+        document.getElementById("reg-type-seeker").classList.add("active");
+        document.getElementById("seeker-fields").style.display = "block";
+        document.getElementById("employer-fields").style.display = "none";
+    } else {
+        document.getElementById("reg-type-employer").classList.add("active");
+        document.getElementById("seeker-fields").style.display = "none";
+        document.getElementById("employer-fields").style.display = "block";
+    }
+}
+
+function togglePass(id, el){
+    const input = document.getElementById(id);
+    input.type = input.type === "password" ? "text" : "password";
+}
+</script>
+</body>
+</html>
